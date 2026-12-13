@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Portal Corporativo E2E', () => {
-  test('authenticates Ana Silva, loads mfe-fiscal with hidden URL, preserves session on reload, and logs out', async ({
+  test('authenticates Ana Silva, expands Fiscal submenu, loads Obrigações fiscais and Visão geral with hidden URL, preserves session on reload, and logs out', async ({
     page,
   }) => {
     await page.goto('/');
@@ -15,10 +15,17 @@ test.describe('Portal Corporativo E2E', () => {
     ).toBeVisible();
     await expect(page.getByText('Ana Silva')).toBeVisible();
 
-    await page
-      .getByRole('navigation', { name: 'Módulos do portal' })
-      .getByRole('link', { name: /Fiscal/i })
-      .click();
+    const sidenav = page.getByRole('navigation', { name: 'Módulos do portal' });
+    await sidenav.getByRole('button', { name: /Fiscal/i }).click();
+    await sidenav.getByRole('link', { name: 'Obrigações fiscais' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Obrigações fiscais' }),
+    ).toBeVisible();
+    await expect(page.getByText('ICMS 06/2026')).toBeVisible();
+    expect(page.url()).toBe('http://localhost:4200/');
+
+    await sidenav.getByRole('link', { name: 'Visão geral' }).click();
     await expect(
       page.getByRole('heading', { name: 'Módulo Fiscal' }),
     ).toBeVisible();
@@ -47,10 +54,11 @@ test.describe('Portal Corporativo E2E', () => {
       page.getByRole('heading', { name: 'Central de módulos corporativos' }),
     ).toBeVisible();
     await expect(page.getByText('Carlos Lima')).toBeVisible();
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Módulos do portal' })
-        .getByRole('link', { name: /Fiscal/i }),
-    ).toHaveCount(0);
+
+    const sidenav = page.getByRole('navigation', { name: 'Módulos do portal' });
+    await expect(sidenav.getByRole('button', { name: /Fiscal/i })).toHaveCount(
+      0,
+    );
+    await expect(sidenav.getByRole('link', { name: /Fiscal/i })).toHaveCount(0);
   });
 });

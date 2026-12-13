@@ -124,6 +124,14 @@ describe('runtime-config.loader', () => {
             exposedModule: './routes',
             exportName: 'MFE_FISCAL_ROUTES',
           },
+          children: [
+            {
+              id: 'fiscal-obligations',
+              label: 'Obrigações fiscais',
+              route: '/fiscal/obrigacoes',
+              requiredPermission: 'fiscal:read',
+            },
+          ],
         },
       ],
     };
@@ -140,5 +148,7 @@ describe('runtime-config.loader', () => {
     expect(Object.isFrozen(loaded.modules)).toBe(true);
     expect(Object.isFrozen(loaded.modules?.[0])).toBe(true);
     expect(Object.isFrozen(loaded.modules?.[0]?.remote)).toBe(true);
+    expect(Object.isFrozen(loaded.modules?.[0]?.children)).toBe(true);
+    expect(Object.isFrozen(loaded.modules?.[0]?.children?.[0])).toBe(true);
   });
 });

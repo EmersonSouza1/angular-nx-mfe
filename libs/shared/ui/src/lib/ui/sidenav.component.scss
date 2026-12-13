@@ -81,6 +81,34 @@
   font-weight: 600;
 }
 
+.sidenav-group-toggle {
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidenav-chevron {
+  display: inline-block;
+  font-size: 1.125rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.sidenav-chevron.expanded {
+  transform: rotate(90deg);
+}
+
+.sidenav-submenu {
+  padding-left: 2.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.sidenav-sublink {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.9rem;
+}
+
 .sidenav-backdrop {
   position: fixed;
   inset: 0;
@@ -107,7 +135,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sidenav,
-  .sidenav-toggle-icon {
+  .sidenav-toggle-icon,
+  .sidenav-chevron {
     transition: none;
   }
 }

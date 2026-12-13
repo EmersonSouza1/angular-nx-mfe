@@ -3,6 +3,7 @@ import {
   Component,
   input,
   model,
+  signal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PortalModule } from '@nxseed2/contracts';
@@ -63,22 +64,66 @@ import { PortalModule } from '@nxseed2/contracts';
 
       <nav class="sidenav-nav flex-grow-1" aria-label="Módulos do portal">
         @for (module of modules(); track module.id) {
-          <a
-            class="sidenav-link d-flex align-items-center gap-2"
-            [routerLink]="module.route"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: module.route === '/' }"
-            [title]="module.label"
-            (click)="closeMobile()"
-          >
-            <span class="sidenav-link-icon">{{ initial(module.label) }}</span>
-            @if (!collapsed() || mobileOpen()) {
-              <span class="sidenav-link-label text-truncate">{{
-                module.label
-              }}</span>
-            }
-          </a>
+          @if (module.children?.length && (!collapsed() || mobileOpen())) {
+            <div class="sidenav-group">
+              <button
+                type="button"
+                class="sidenav-link sidenav-group-toggle d-flex align-items-center justify-content-between w-100"
+                [attr.aria-expanded]="isExpanded(module.id)"
+                (click)="toggleGroup(module.id)"
+              >
+                <span class="d-flex align-items-center gap-2 min-width-0">
+                  <span class="sidenav-link-icon">{{
+                    initial(module.label)
+                  }}</span>
+                  <span class="sidenav-link-label text-truncate">{{
+                    module.label
+                  }}</span>
+                </span>
+                <span
+                  class="sidenav-chevron"
+                  [class.expanded]="isExpanded(module.id)"
+                  aria-hidden="true"
+                  >&#8250;</span
+                >
+              </button>
+
+              @if (isExpanded(module.id)) {
+                <div class="sidenav-submenu d-flex flex-column">
+                  @for (child of module.children; track child.id) {
+                    <a
+                      class="sidenav-link sidenav-sublink text-truncate"
+                      [routerLink]="child.route"
+                      routerLinkActive="active"
+                      ariaCurrentWhenActive="page"
+                      [routerLinkActiveOptions]="{ exact: true }"
+                      [title]="child.label"
+                      (click)="closeMobile()"
+                    >
+                      {{ child.label }}
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <a
+              class="sidenav-link d-flex align-items-center gap-2"
+              [routerLink]="module.route"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: module.route === '/' }"
+              [title]="module.label"
+              (click)="closeMobile()"
+            >
+              <span class="sidenav-link-icon">{{ initial(module.label) }}</span>
+              @if (!collapsed() || mobileOpen()) {
+                <span class="sidenav-link-label text-truncate">{{
+                  module.label
+                }}</span>
+              }
+            </a>
+          }
         }
       </nav>
     </aside>
@@ -91,6 +136,24 @@ export class SidenavComponent {
   readonly brand = input('Portal');
   readonly collapsed = model(false);
   readonly mobileOpen = model(false);
+
+  protected readonly expandedGroups = signal<ReadonlySet<string>>(new Set());
+
+  protected isExpanded(groupId: string): boolean {
+    return this.expandedGroups().has(groupId);
+  }
+
+  protected toggleGroup(groupId: string): void {
+    this.expandedGroups.update((current) => {
+      const next = new Set(current);
+      if (next.has(groupId)) {
+        next.delete(groupId);
+      } else {
+        next.add(groupId);
+      }
+      return next;
+    });
+  }
 
   protected closeMobile(): void {
     if (this.mobileOpen()) {

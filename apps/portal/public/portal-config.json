@@ -29,7 +29,21 @@
         "remoteName": "mfe-fiscal",
         "exposedModule": "./routes",
         "exportName": "MFE_FISCAL_ROUTES"
-      }
+      },
+      "children": [
+        {
+          "id": "fiscal-dashboard",
+          "label": "Visão geral",
+          "route": "/fiscal",
+          "requiredPermission": "fiscal:read"
+        },
+        {
+          "id": "fiscal-obligations",
+          "label": "Obrigações fiscais",
+          "route": "/fiscal/obrigacoes",
+          "requiredPermission": "fiscal:read"
+        }
+      ]
     }
   ]
 }

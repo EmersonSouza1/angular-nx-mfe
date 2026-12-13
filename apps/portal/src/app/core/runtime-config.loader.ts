@@ -1,4 +1,4 @@
-import type { PortalRuntimeConfig } from '@nxseed2/contracts';
+import type { PortalModule, PortalRuntimeConfig } from '@nxseed2/contracts';
 
 let runtimeConfig: PortalRuntimeConfig | undefined;
 
@@ -16,14 +16,7 @@ export async function loadPortalRuntimeConfig(
   const config = (await response.json()) as PortalRuntimeConfig;
   validateRuntimeConfig(config);
   const frozenModules = config.modules
-    ? Object.freeze(
-        config.modules.map((mod) =>
-          Object.freeze({
-            ...mod,
-            ...(mod.remote ? { remote: Object.freeze({ ...mod.remote }) } : {}),
-          }),
-        ),
-      )
+    ? Object.freeze(config.modules.map((mod) => freezeModule(mod)))
     : undefined;
 
   runtimeConfig = Object.freeze({
@@ -77,40 +70,71 @@ function validateRuntimeConfig(config: PortalRuntimeConfig): void {
       missing.push('modules');
     } else {
       config.modules.forEach((mod, index) => {
-        if (typeof mod?.id !== 'string' || mod.id.trim() === '') {
-          missing.push(`modules[${index}].id`);
-        }
-        if (typeof mod?.label !== 'string' || mod.label.trim() === '') {
-          missing.push(`modules[${index}].label`);
-        }
-        if (typeof mod?.route !== 'string' || mod.route.trim() === '') {
-          missing.push(`modules[${index}].route`);
-        }
-        if (mod?.remote !== undefined) {
-          if (
-            typeof mod.remote?.remoteName !== 'string' ||
-            mod.remote.remoteName.trim() === ''
-          ) {
-            missing.push(`modules[${index}].remote.remoteName`);
-          }
-          if (
-            typeof mod.remote?.exposedModule !== 'string' ||
-            mod.remote.exposedModule.trim() === ''
-          ) {
-            missing.push(`modules[${index}].remote.exposedModule`);
-          }
-          if (
-            typeof mod.remote?.exportName !== 'string' ||
-            mod.remote.exportName.trim() === ''
-          ) {
-            missing.push(`modules[${index}].remote.exportName`);
-          }
-        }
+        validateModule(mod, `modules[${index}]`, missing);
       });
     }
   }
 
   if (missing.length > 0) {
     throw new Error(`Configuração de runtime inválida: ${missing.join(', ')}`);
+  }
+}
+
+function freezeModule(mod: PortalModule): PortalModule {
+  return Object.freeze({
+    ...mod,
+    ...(mod.remote ? { remote: Object.freeze({ ...mod.remote }) } : {}),
+    ...(mod.children
+      ? {
+          children: Object.freeze(
+            mod.children.map((child) => freezeModule(child)),
+          ),
+        }
+      : {}),
+  });
+}
+
+function validateModule(
+  mod: PortalModule,
+  path: string,
+  missing: string[],
+): void {
+  if (typeof mod?.id !== 'string' || mod.id.trim() === '') {
+    missing.push(`${path}.id`);
+  }
+  if (typeof mod?.label !== 'string' || mod.label.trim() === '') {
+    missing.push(`${path}.label`);
+  }
+  if (typeof mod?.route !== 'string' || mod.route.trim() === '') {
+    missing.push(`${path}.route`);
+  }
+  if (mod?.remote !== undefined) {
+    if (
+      typeof mod.remote?.remoteName !== 'string' ||
+      mod.remote.remoteName.trim() === ''
+    ) {
+      missing.push(`${path}.remote.remoteName`);
+    }
+    if (
+      typeof mod.remote?.exposedModule !== 'string' ||
+      mod.remote.exposedModule.trim() === ''
+    ) {
+      missing.push(`${path}.remote.exposedModule`);
+    }
+    if (
+      typeof mod.remote?.exportName !== 'string' ||
+      mod.remote.exportName.trim() === ''
+    ) {
+      missing.push(`${path}.remote.exportName`);
+    }
+  }
+  if (mod?.children !== undefined) {
+    if (!Array.isArray(mod.children)) {
+      missing.push(`${path}.children`);
+    } else {
+      mod.children.forEach((child, index) => {
+        validateModule(child, `${path}.children[${index}]`, missing);
+      });
+    }
   }
 }

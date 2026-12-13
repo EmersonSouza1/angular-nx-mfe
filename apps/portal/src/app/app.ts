@@ -40,12 +40,27 @@ export class App {
   ];
 
   protected readonly visibleModules = computed(() =>
-    this.allModules.filter(
-      (module) =>
-        !module.requiredPermission ||
-        this.authService.hasPermission(module.requiredPermission),
-    ),
+    this.filterModulesByPermission(this.allModules),
   );
+
+  private filterModulesByPermission(
+    modules: readonly PortalModule[],
+  ): PortalModule[] {
+    return modules
+      .filter(
+        (module) =>
+          !module.requiredPermission ||
+          this.authService.hasPermission(module.requiredPermission),
+      )
+      .map((module) =>
+        module.children
+          ? {
+              ...module,
+              children: this.filterModulesByPermission(module.children),
+            }
+          : module,
+      );
+  }
 
   protected logout(): void {
     this.authService.clear();

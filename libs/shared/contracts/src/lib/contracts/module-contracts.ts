@@ -10,4 +10,5 @@ export interface PortalModule {
   route: string;
   requiredPermission?: string;
   remote?: RemoteModuleConfig;
+  children?: readonly PortalModule[];
 }
