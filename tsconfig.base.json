@@ -13,11 +13,10 @@
     "lib": ["es2022", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "@nxseed2/ui": ["libs/shared/ui/src/index.ts"],
-      "@nxseed2/auth": ["libs/shared/auth/src/index.ts"],
-      "@nxseed2/contracts": ["libs/shared/contracts/src/index.ts"]
+      "@nxseed2/ui": ["./libs/shared/ui/src/index.ts"],
+      "@nxseed2/auth": ["./libs/shared/auth/src/index.ts"],
+      "@nxseed2/contracts": ["./libs/shared/contracts/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

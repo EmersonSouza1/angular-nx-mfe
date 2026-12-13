@@ -11,7 +11,10 @@
       "options": {},
       "configurations": {
         "production": { "target": "mfe-fiscal:esbuild:production" },
-        "development": { "target": "mfe-fiscal:esbuild:development", "dev": true }
+        "development": {
+          "target": "mfe-fiscal:esbuild:development",
+          "dev": true
+        }
       },
       "defaultConfiguration": "production"
     },
@@ -78,9 +81,6 @@
         "development": { "buildTarget": "mfe-fiscal:esbuild:development" }
       },
       "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@angular/build:unit-test",

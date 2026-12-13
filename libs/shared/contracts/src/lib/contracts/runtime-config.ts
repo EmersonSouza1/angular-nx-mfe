@@ -1,3 +1,5 @@
+import { InjectionToken } from '@angular/core';
+
 export interface RuntimeEnvironmentInfo {
   name: string;
   label: string;
@@ -22,3 +24,7 @@ export interface PortalRuntimeConfig {
   systemExternalCode: string;
   auth: RuntimeAuthConfig;
 }
+
+export const PORTAL_RUNTIME_CONFIG = new InjectionToken<PortalRuntimeConfig>(
+  'PORTAL_RUNTIME_CONFIG',
+);

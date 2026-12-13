@@ -1,10 +1,22 @@
-import { Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { FiscalObligation, FiscalObligationStatus } from '@nxseed2/contracts';
 import { PageHeaderComponent } from '@nxseed2/ui';
+import { take } from 'rxjs';
+import { FiscalObligationsService } from './fiscal-obligations.service';
 
 @Component({
   selector: 'app-fiscal-dashboard',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeaderComponent, RouterLink],
   template: `
     <section class="container-fluid px-0">
@@ -17,27 +29,103 @@ import { PageHeaderComponent } from '@nxseed2/ui';
           Consultar obrigações
         </a>
       </lib-page-header>
-      <div class="row g-3">
-        @for (item of indicators; track item.label) {
-          <div class="col-12 col-md-4">
-            <article class="card h-100 shadow-sm">
-              <div class="card-body">
-                <span class="text-body-secondary d-block mb-2">{{
-                  item.label
-                }}</span>
-                <strong class="display-6 text-success">{{ item.value }}</strong>
-              </div>
-            </article>
+
+      @if (loading()) {
+        <div class="card shadow-sm">
+          <div class="card-body text-center py-5" aria-live="polite">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-body-secondary mb-0 mt-3">
+              Carregando indicadores...
+            </p>
           </div>
-        }
-      </div>
+        </div>
+      } @else if (error()) {
+        <div class="alert alert-danger" role="alert">
+          {{ error() }}
+          <button
+            class="btn btn-sm btn-outline-danger ms-2"
+            type="button"
+            (click)="load()"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      } @else {
+        <div class="row g-3">
+          @for (item of indicators(); track item.label) {
+            <div class="col-12 col-sm-6 col-lg-3">
+              <article class="card h-100 shadow-sm">
+                <div class="card-body">
+                  <span class="text-body-secondary d-block mb-2">{{
+                    item.label
+                  }}</span>
+                  <strong class="display-6" [class]="item.className">{{
+                    item.value
+                  }}</strong>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      }
     </section>
   `,
 })
 export class FiscalDashboardComponent {
-  protected readonly indicators = [
-    { label: 'Obrigações abertas', value: 12 },
-    { label: 'Em processamento', value: 4 },
-    { label: 'Concluídas no mês', value: 28 },
-  ];
+  private readonly service = inject(FiscalObligationsService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly obligations = signal<readonly FiscalObligation[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+
+  protected readonly indicators = computed(() => [
+    {
+      label: 'Obrigações abertas',
+      value: this.countByStatus('OPEN'),
+      className: 'text-primary',
+    },
+    {
+      label: 'Em processamento',
+      value: this.countByStatus('PROCESSING'),
+      className: 'text-info',
+    },
+    {
+      label: 'Vencidas',
+      value: this.countByStatus('OVERDUE'),
+      className: 'text-danger',
+    },
+    {
+      label: 'Concluídas no mês',
+      value: this.countByStatus('COMPLETED'),
+      className: 'text-success',
+    },
+  ]);
+
+  constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.error.set('');
+
+    this.service
+      .list()
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (obligations) => {
+          this.obligations.set(obligations);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Não foi possível carregar os indicadores fiscais.');
+          this.loading.set(false);
+        },
+      });
+  }
+
+  private countByStatus(status: FiscalObligationStatus): number {
+    return this.obligations().filter((item) => item.status === status).length;
+  }
 }

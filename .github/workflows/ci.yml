@@ -14,7 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: 'npm'
+      - uses: nrwl/nx-set-shas@v4
       - run: npm ci --legacy-peer-deps
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run build
+      - run: npx nx format:check
+      - run: npx nx affected -t lint --parallel=3
+      - run: npx nx affected -t test --coverage --parallel=3
+      - run: npx nx affected -t build --configuration=production --parallel=2

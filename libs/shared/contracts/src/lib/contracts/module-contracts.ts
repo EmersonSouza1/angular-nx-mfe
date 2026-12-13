@@ -4,8 +4,3 @@ export interface PortalModule {
   route: string;
   requiredPermission?: string;
 }
-
-export interface RuntimeEnvironment {
-  production: boolean;
-  apiBaseUrl: string;
-}
