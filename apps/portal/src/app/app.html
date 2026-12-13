@@ -51,3 +51,7 @@
 } @else {
 <router-outlet />
 }
+<lib-toast-container
+  [notifications]="notifications()"
+  (dismiss)="dismissNotification($event)"
+/>

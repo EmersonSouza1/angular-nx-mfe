@@ -1,4 +1,20 @@
-import { computed, Injectable, signal } from '@angular/core';
+import {
+  computed,
+  inject,
+  Injectable,
+  InjectionToken,
+  signal,
+} from '@angular/core';
+
+export type AuthStorageMode = 'session' | 'memory';
+
+export const AUTH_STORAGE_MODE = new InjectionToken<AuthStorageMode>(
+  'AUTH_STORAGE_MODE',
+  {
+    providedIn: 'root',
+    factory: () => 'session',
+  },
+);
 
 export interface PortalUser {
   id: string;
@@ -12,6 +28,7 @@ const AUTH_STORAGE_KEY = 'portal.auth.user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly storageMode = inject(AUTH_STORAGE_MODE);
   private readonly currentUserState = signal<PortalUser | null>(
     this.readStoredUser(),
   );
@@ -29,7 +46,10 @@ export class AuthService {
   }
 
   private readStoredUser(): PortalUser | null {
-    if (typeof sessionStorage === 'undefined') {
+    if (
+      this.storageMode !== 'session' ||
+      typeof sessionStorage === 'undefined'
+    ) {
       return null;
     }
 
@@ -55,7 +75,10 @@ export class AuthService {
   }
 
   private writeStoredUser(user: PortalUser): void {
-    if (typeof sessionStorage === 'undefined') {
+    if (
+      this.storageMode !== 'session' ||
+      typeof sessionStorage === 'undefined'
+    ) {
       return;
     }
 

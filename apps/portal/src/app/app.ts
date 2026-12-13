@@ -7,12 +7,13 @@ import {
 } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '@nxseed2/auth';
-import { PortalModule } from '@nxseed2/contracts';
-import { SidenavComponent } from '@nxseed2/ui';
+import { PORTAL_NOTIFICATIONS, PortalModule } from '@nxseed2/contracts';
+import { SidenavComponent, ToastContainerComponent } from '@nxseed2/ui';
+import { PortalNotificationCenter } from './core/portal-notifications.service';
 import { PORTAL_RUNTIME_CONFIG } from './core/runtime-config';
 
 @Component({
-  imports: [RouterOutlet, SidenavComponent],
+  imports: [RouterOutlet, SidenavComponent, ToastContainerComponent],
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
@@ -22,21 +23,20 @@ export class App {
   private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly notificationService =
+    inject(PORTAL_NOTIFICATIONS, { optional: true }) ??
+    inject(PortalNotificationCenter);
   protected readonly title = 'Portal Corporativo';
   protected readonly environmentLabel = this.runtimeConfig.environment.label;
   protected readonly sidebarCollapsed = signal(false);
   protected readonly mobileMenuOpen = signal(false);
   protected readonly isAuthenticated = this.authService.isAuthenticated;
   protected readonly currentUser = this.authService.currentUser;
+  protected readonly notifications = this.notificationService.notifications;
 
   private readonly allModules: readonly PortalModule[] = [
     { id: 'home', label: 'Início', route: '/' },
-    {
-      id: 'fiscal',
-      label: 'Fiscal',
-      route: '/fiscal',
-      requiredPermission: 'fiscal:read',
-    },
+    ...(this.runtimeConfig.modules ?? []),
   ];
 
   protected readonly visibleModules = computed(() =>
@@ -51,5 +51,9 @@ export class App {
     this.authService.clear();
     this.mobileMenuOpen.set(false);
     void this.router.navigateByUrl('/login');
+  }
+
+  protected dismissNotification(id: string): void {
+    this.notificationService.dismiss(id);
   }
 }

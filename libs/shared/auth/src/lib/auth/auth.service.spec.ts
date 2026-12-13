@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
+import { AUTH_STORAGE_MODE, AuthService } from './auth.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -69,5 +69,22 @@ describe('AuthService', () => {
 
     expect(restoredService.isAuthenticated()).toBe(true);
     expect(restoredService.currentUser()).toEqual(user);
+  });
+
+  it('keeps state strictly in memory when AUTH_STORAGE_MODE is "memory"', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_STORAGE_MODE, useValue: 'memory' }],
+    });
+    const memoryService = TestBed.inject(AuthService);
+
+    memoryService.setUser({
+      id: 'user-mem',
+      name: 'Memória',
+      permissions: ['fiscal:read'],
+    });
+
+    expect(memoryService.isAuthenticated()).toBe(true);
+    expect(sessionStorage.getItem('portal.auth.user')).toBeNull();
   });
 });

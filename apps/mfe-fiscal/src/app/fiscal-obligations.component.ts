@@ -95,7 +95,7 @@ import { FiscalObligationsService } from './fiscal-obligations.service';
             <button
               class="btn btn-sm btn-outline-danger ms-2"
               type="button"
-              (click)="load()"
+              (click)="load(true)"
             >
               Tentar novamente
             </button>
@@ -199,12 +199,12 @@ export class FiscalObligationsComponent {
     this.load();
   }
 
-  protected load(): void {
+  protected load(forceRefresh = false): void {
     this.loading.set(true);
     this.error.set('');
 
     this.service
-      .list()
+      .list(forceRefresh)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (obligations) => {

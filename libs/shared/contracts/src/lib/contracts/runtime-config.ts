@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { PortalModule } from './module-contracts';
 
 export interface RuntimeEnvironmentInfo {
   name: string;
@@ -23,6 +24,9 @@ export interface PortalRuntimeConfig {
   apiNotificationUrl: string;
   systemExternalCode: string;
   auth: RuntimeAuthConfig;
+  authMode?: 'local' | 'http';
+  dataSourceMode?: 'demo' | 'http';
+  modules?: readonly PortalModule[];
 }
 
 export const PORTAL_RUNTIME_CONFIG = new InjectionToken<PortalRuntimeConfig>(

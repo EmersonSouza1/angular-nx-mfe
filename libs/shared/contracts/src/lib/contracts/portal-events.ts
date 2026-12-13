@@ -1,0 +1,16 @@
+import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
+
+export type PortalEvent =
+  | { type: 'auth:unauthorized'; source?: string }
+  | { type: 'mfe:error'; remoteName: string; message: string }
+  | { type: 'navigation:title'; title: string };
+
+export interface PortalEventBus {
+  readonly events$: Observable<PortalEvent>;
+  emit(event: PortalEvent): void;
+}
+
+export const PORTAL_EVENT_BUS = new InjectionToken<PortalEventBus>(
+  'PORTAL_EVENT_BUS',
+);

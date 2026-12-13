@@ -109,4 +109,36 @@ describe('runtime-config.loader', () => {
       'Configuração de runtime inválida: apiNotificationUrl, systemExternalCode, auth.clientId, environment.production',
     );
   });
+
+  it('validates and freezes configured modules and remote entries', async () => {
+    const configWithModules: PortalRuntimeConfig = {
+      ...createValidConfig(),
+      modules: [
+        {
+          id: 'fiscal',
+          label: 'Fiscal',
+          route: '/fiscal',
+          requiredPermission: 'fiscal:read',
+          remote: {
+            remoteName: 'mfe-fiscal',
+            exposedModule: './routes',
+            exportName: 'MFE_FISCAL_ROUTES',
+          },
+        },
+      ],
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => configWithModules,
+      }),
+    );
+
+    const loaded = await loadPortalRuntimeConfig();
+    expect(Object.isFrozen(loaded.modules)).toBe(true);
+    expect(Object.isFrozen(loaded.modules?.[0])).toBe(true);
+    expect(Object.isFrozen(loaded.modules?.[0]?.remote)).toBe(true);
+  });
 });

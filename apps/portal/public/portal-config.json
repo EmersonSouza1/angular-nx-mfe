@@ -16,5 +16,20 @@
     "clientId": "configure-no-deploy",
     "authority": "https://login.microsoftonline.com/configure-no-deploy",
     "redirectUri": "http://localhost:4200"
-  }
+  },
+  "authMode": "local",
+  "dataSourceMode": "demo",
+  "modules": [
+    {
+      "id": "fiscal",
+      "label": "Fiscal",
+      "route": "/fiscal",
+      "requiredPermission": "fiscal:read",
+      "remote": {
+        "remoteName": "mfe-fiscal",
+        "exposedModule": "./routes",
+        "exportName": "MFE_FISCAL_ROUTES"
+      }
+    }
+  ]
 }

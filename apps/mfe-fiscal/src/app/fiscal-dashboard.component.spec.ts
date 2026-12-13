@@ -1,5 +1,3 @@
-import 'zone.js';
-import 'zone.js/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FiscalObligation } from '@nxseed2/contracts';

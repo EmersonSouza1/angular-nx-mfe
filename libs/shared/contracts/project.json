@@ -4,6 +4,6 @@
   "sourceRoot": "libs/shared/contracts/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": ["type:shared", "scope:shared"],
+  "tags": ["type:contracts", "scope:shared"],
   "targets": {}
 }

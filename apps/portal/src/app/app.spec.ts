@@ -1,5 +1,3 @@
-import 'zone.js';
-import 'zone.js/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -41,6 +39,14 @@ describe('App', () => {
               authority: '',
               redirectUri: 'http://localhost:4200',
             },
+            modules: [
+              {
+                id: 'fiscal',
+                label: 'Fiscal',
+                route: '/fiscal',
+                requiredPermission: 'fiscal:read',
+              },
+            ],
           },
         },
       ],
