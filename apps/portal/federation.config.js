@@ -1,12 +1,24 @@
-const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
+const {
+  withNativeFederation,
+  fromPackageJson,
+  shareAngularLocales,
+} = require('@angular-architects/native-federation/config');
 
 module.exports = withNativeFederation({
   name: 'portal',
   shared: {
-    ...shareAll({ singleton: true, strictVersion: true, requiredVersion: 'auto' }),
+    ...fromPackageJson({
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: 'auto',
+    })
+      .patch(['@angular/*'], { includeSecondaries: { keepAll: true } })
+      .get(),
+    ...shareAngularLocales(['pt']),
   },
   skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
   features: {
     ignoreUnusedDeps: true,
+    denseExternals: true,
   },
 });

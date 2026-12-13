@@ -1,5 +1,6 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
-import { FiscalObligation } from '@nxseed2/contracts';
+import { FiscalObligation, PORTAL_RUNTIME_CONFIG } from '@nxseed2/contracts';
 import { delay, Observable, of } from 'rxjs';
 
 export interface FiscalObligationsDataSource {
@@ -7,11 +8,22 @@ export interface FiscalObligationsDataSource {
 }
 
 @Injectable({ providedIn: 'root' })
-export class DemoFiscalObligationsDataSource
-  implements FiscalObligationsDataSource
-{
+export class DemoFiscalObligationsDataSource implements FiscalObligationsDataSource {
   list(): Observable<readonly FiscalObligation[]> {
     return of(DEMO_OBLIGATIONS).pipe(delay(250));
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class HttpFiscalObligationsDataSource implements FiscalObligationsDataSource {
+  private readonly http = inject(HttpClient);
+  private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG);
+
+  list(): Observable<readonly FiscalObligation[]> {
+    const baseUrl = this.runtimeConfig.apiUrl.replace(/\/+$/, '');
+    return this.http.get<readonly FiscalObligation[]>(
+      `${baseUrl}/fiscal/obligations`,
+    );
   }
 }
 
@@ -20,7 +32,12 @@ export const FISCAL_OBLIGATIONS_DATA_SOURCE =
     'FISCAL_OBLIGATIONS_DATA_SOURCE',
     {
       providedIn: 'root',
-      factory: () => inject(DemoFiscalObligationsDataSource),
+      factory: () => {
+        const runtimeConfig = inject(PORTAL_RUNTIME_CONFIG, { optional: true });
+        return runtimeConfig?.dataSourceMode === 'http'
+          ? inject(HttpFiscalObligationsDataSource)
+          : inject(DemoFiscalObligationsDataSource);
+      },
     },
   );
 

@@ -1,10 +1,13 @@
-import 'zone.js';
-import 'zone.js/testing';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FiscalObligation } from '@nxseed2/contracts';
 import { of } from 'rxjs';
 import { FiscalObligationsComponent } from './fiscal-obligations.component';
 import { FISCAL_OBLIGATIONS_DATA_SOURCE } from './fiscal-obligations.data-source';
+
+registerLocaleData(localePt, 'pt-BR');
 
 const OBLIGATIONS: readonly FiscalObligation[] = [
   {
@@ -22,6 +25,7 @@ describe('FiscalObligationsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FiscalObligationsComponent],
       providers: [
+        { provide: LOCALE_ID, useValue: 'pt-BR' },
         {
           provide: FISCAL_OBLIGATIONS_DATA_SOURCE,
           useValue: { list: () => of(OBLIGATIONS) },

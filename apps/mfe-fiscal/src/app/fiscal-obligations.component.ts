@@ -1,18 +1,23 @@
-import { CurrencyPipe, DatePipe, registerLocaleData } from '@angular/common';
-import localePt from '@angular/common/locales/pt';
-import { Component, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FiscalObligation, FiscalObligationStatus } from '@nxseed2/contracts';
 import { EmptyStateComponent, PageHeaderComponent } from '@nxseed2/ui';
 import { take } from 'rxjs';
 import { FiscalObligationsService } from './fiscal-obligations.service';
 
-// Registrado aqui para funcionar tanto no MFE isolado quanto carregado pelo portal.
-registerLocaleData(localePt, 'pt-BR');
-
 @Component({
   selector: 'app-fiscal-obligations',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CurrencyPipe,
     DatePipe,
@@ -90,7 +95,7 @@ registerLocaleData(localePt, 'pt-BR');
             <button
               class="btn btn-sm btn-outline-danger ms-2"
               type="button"
-              (click)="load()"
+              (click)="load(true)"
             >
               Tentar novamente
             </button>
@@ -149,6 +154,7 @@ registerLocaleData(localePt, 'pt-BR');
 })
 export class FiscalObligationsComponent {
   private readonly service = inject(FiscalObligationsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly obligations = signal<readonly FiscalObligation[]>([]);
   protected readonly loading = signal(true);
@@ -193,13 +199,13 @@ export class FiscalObligationsComponent {
     this.load();
   }
 
-  protected load(): void {
+  protected load(forceRefresh = false): void {
     this.loading.set(true);
     this.error.set('');
 
     this.service
-      .list()
-      .pipe(take(1))
+      .list(forceRefresh)
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (obligations) => {
           this.obligations.set(obligations);

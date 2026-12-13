@@ -1,14 +1,14 @@
 # Portal corporativo NX
 
-Portal Angular para centralizar módulos da empresa. O `portal` é o shell e os módulos de negócio são carregados em runtime por Native Federation.
+Portal Angular **Zoneless** (Angular 22, Nx 24, Native Federation 22, TypeScript 6, Vitest 5, Vite 8 e Bootstrap 5) para centralizar os módulos corporativos com carregamento dinâmico de microfrontends em runtime.
 
 ## Arquitetura
 
-- `apps/portal`: host, navegação e composição dos módulos.
-- `apps/mfe-fiscal`: primeiro microfrontend, expõe `./routes`.
-- `libs/shared/auth`: estado e permissões do usuário.
-- `libs/shared/contracts`: contratos estáveis entre aplicações.
-- `libs/shared/ui`: componentes visuais reutilizáveis.
+- `apps/portal`: shell principal, autenticação, navegação responsiva com submenu expansível, rotas ocultas (`HiddenPathLocationStrategy`), registro dinâmico de MFEs, centro de notificações e `GlobalErrorHandler`.
+- `apps/mfe-fiscal`: microfrontend fiscal (expõe `./routes`), com dashboard de indicadores unificado e listagem de obrigações fiscais (`FiscalObligationsService` com cache reativo).
+- `libs/shared/contracts` (`type:contracts`, `scope:shared`): contratos estáveis e `InjectionToken`s (`PORTAL_RUNTIME_CONFIG`, `PORTAL_NOTIFICATIONS`, `PORTAL_EVENT_BUS`, `PortalModule`, `FiscalObligation`).
+- `libs/shared/auth` (`type:auth`, `scope:shared`): `AuthService`, guards (`authGuard`, `guestGuard`, `permissionGuard`), provedores (`LocalAuthProvider` / `HttpAuthProvider` via `AUTH_PROVIDER`), e interceptors (`authInterceptor`, `httpResilienceInterceptor`).
+- `libs/shared/ui` (`type:ui`, `scope:shared`): componentes visuais compartilhados (`SidenavComponent` responsivo com submenu, `PageHeaderComponent`, `EmptyStateComponent`, `ToastContainerComponent`) e design tokens.
 
 ## Requisitos
 
@@ -24,7 +24,7 @@ npm run start:all
 
 Abra `http://localhost:4200`. O remote fiscal roda em `http://localhost:4201` e publica `remoteEntry.json`.
 
-Comandos individuais:
+Comandos disponíveis:
 
 ```bash
 npm run start:portal
@@ -32,40 +32,49 @@ npm run start:mfe-fiscal
 npm run lint
 npm run test
 npm run build
+npm run e2e
+npm run format:check
+npm run format:write
 ```
 
-## Configuração de runtime
+## Autenticação e sessão
 
-O portal carrega `/portal-config.json` antes do bootstrap Angular. Esse arquivo contém URLs de APIs, identificação do sistema, dados públicos do Azure AD e o caminho do manifesto de federação. Ele deve ser substituído no deploy sem recompilar a aplicação.
+- A rota `/login` exibe a tela de acesso integrada ao `AUTH_PROVIDER`:
+  - `authMode: "local"` (padrão local): usa `LocalAuthProvider` com dois perfis de demonstração:
+    - `admin@portal.local` / `123456` — **Ana Silva** (permissão `fiscal:read`)
+    - `viewer@portal.local` / `123456` — **Carlos Lima** (sem permissão Fiscal)
+  - `authMode: "http"`: usa `HttpAuthProvider` (`POST ${apiUrl}/auth/login`).
+- A persistência usa `AUTH_STORAGE_MODE`: `'session'` (`sessionStorage`) em desenvolvimento e `'memory'` em produção (`environment.production === true`), evitando expor tokens em storage do navegador.
+- `httpResilienceInterceptor` adiciona `X-Correlation-Id` e trata respostas `401` (limpa sessão e redireciona para `/login`) e `403` (notifica e redireciona para `/acesso-negado`).
 
-Campos obrigatórios nesta etapa:
+## Configuração de runtime e registro dinâmico de MFEs
 
-- `environment`: nome, rótulo e indicador de produção;
-- `federationManifestUrl`: caminho do manifesto dos remotes;
-- `apiUrl`, `apiCore` e `apiNotificationUrl`: endpoints externos;
-- `rootUrl`, `systemId` e `systemExternalCode`: identificação do portal;
-- `auth`: `clientId`, `authority` e `redirectUri` públicos, preparados para a futura integração MSAL.
+Antes do bootstrap Angular, o portal carrega e valida `/portal-config.json` (`runtime-config.loader.ts`), congelando o objeto com `Object.freeze`. Caso falhe, `renderBootstrapError` exibe uma tela segura de erro com opção de recarregar.
 
-Nunca coloque client secret, token ou senha nesse arquivo: tudo que ele contém é público no navegador.
+Além das URLs de APIs e dados públicos de autenticação, o manifesto permite configurar em runtime:
 
-## Federação
+- `authMode`: `'local' | 'http'`
+- `dataSourceMode`: `'demo' | 'http'` (alterna `DemoFiscalObligationsDataSource` e `HttpFiscalObligationsDataSource`)
+- `modules`: lista dinâmica de módulos, permissões, remotes federados (`remoteName`, `exposedModule`, `exportName`) e submenus (`children`).
 
-O host lê de `portal-config.json` qual manifesto deve inicializar. O arquivo local é `assets/federation.manifest.json`. Em homologação e produção, substitua as URLs do manifesto durante o deploy para apontar aos domínios de cada remote, sem recompilar o portal.
+Nunca coloque `client_secret`, token ou senha em `portal-config.json`: todo o conteúdo é público no navegador.
 
-Os servidores dos remotes precisam permitir CORS para o domínio do portal. A política CSP do host também deve liberar em `script-src` e `connect-src` os domínios declarados no manifesto. Cada remote deve expor rotas Angular e manter as dependências Angular como singleton com versão estrita.
+## Federação e rotas ocultas
 
-## Regras de arquitetura
+- O host inicializa a Native Federation com `federationManifestUrl` (localmente `assets/federation.manifest.json`) e registra rotas dinamicamente via `buildPortalRoutes`.
+- `loadRemoteRoutes` envolve `loadRemoteModule` com fallback para `RemoteErrorComponent` caso um remote esteja indisponível.
+- `HiddenPathLocationStrategy` mantém a barra de endereços do navegador em `/` durante a navegação interna entre shell e MFEs.
 
-Aplicações podem depender apenas de bibliotecas marcadas como `type:shared`. Bibliotecas compartilhadas não podem importar aplicações. Novos módulos devem receber tags `type:app` e `scope:<dominio>` no `project.json`.
+## Regras de fronteira no Nx
 
-## UI e design system
+As dependências entre pacotes são validadas pelo ESLint (`@nx/enforce-module-boundaries`):
 
-Bootstrap 5 é carregado pelo portal e pelo remote para que ambos funcionem juntos e também de forma independente. Tokens visuais e componentes reutilizáveis ficam em `libs/shared/ui`; os MFEs não devem importar componentes diretamente do portal.
+- `type:contracts`: sem dependências internas.
+- `type:auth` e `type:ui`: podem depender apenas de `type:contracts`.
+- `type:app`: pode depender de `type:contracts`, `type:auth` e `type:ui`, respeitando o escopo (`scope:portal` / `scope:fiscal` / `scope:shared`).
 
-`libs/shared/ui` é também a fronteira de adaptação para a biblioteca corporativa Angular 20. Quando o nome real do pacote e o registry privado forem informados, seus componentes devem ser importados e reexportados por essa biblioteca, evitando espalhar a dependência corporativa pelos MFEs.
+## Testes e CI
 
-Novas telas devem usar os componentes compartilhados e as classes do Bootstrap, sem Angular Material e sem recriar localmente cabeçalhos, estados vazios, espaçamentos ou tokens já existentes.
-
-## Primeiro fluxo fiscal
-
-A rota `/fiscal/obrigacoes` entrega a primeira fatia vertical do módulo Fiscal, com contratos compartilhados, busca, filtro, indicadores e estados de interface. A fonte `FISCAL_OBLIGATIONS_DATA_SOURCE` isola os dados demonstrativos atuais e deve ser substituída por um adapter HTTP quando o endpoint corporativo for definido.
+- **Unitários (Vitest 5 / Zoneless):** `npm run test` executa os testes das 3 libs e das 2 aplicações sem `zone.js`.
+- **E2E (Playwright):** `npm run e2e` valida o fluxo completo de login, expansão do submenu Fiscal, carregamento do `mfe-fiscal`, persistência de sessão, logout e filtro por permissões.
+- **CI (`.github/workflows/ci.yml`):** executa `nx format:check`, `nx affected` (`lint`, `test --coverage`, `build`) e o job `e2e` com Playwright Chromium.
