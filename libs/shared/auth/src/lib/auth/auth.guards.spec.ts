@@ -6,7 +6,7 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { authGuard, permissionGuard } from './auth.guards';
+import { authGuard, guestGuard, permissionGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 
 describe('auth guards', () => {
@@ -16,6 +16,7 @@ describe('auth guards', () => {
   const state = {} as RouterStateSnapshot;
 
   beforeEach(() => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideRouter([])],
     });
@@ -23,10 +24,10 @@ describe('auth guards', () => {
     router = TestBed.inject(Router);
   });
 
-  it('authGuard redirects to "/" when unauthenticated and allows when authenticated', () => {
+  it('authGuard redirects to "/login" when unauthenticated and allows when authenticated', () => {
     const denied = TestBed.runInInjectionContext(() => authGuard(route, state));
     expect(denied).toBeInstanceOf(UrlTree);
-    expect(router.serializeUrl(denied as UrlTree)).toBe('/');
+    expect(router.serializeUrl(denied as UrlTree)).toBe('/login');
 
     authService.setUser({ id: '1', name: 'User', permissions: [] });
     const allowed = TestBed.runInInjectionContext(() =>
@@ -35,9 +36,30 @@ describe('auth guards', () => {
     expect(allowed).toBe(true);
   });
 
-  it('permissionGuard redirects to fallback route when missing permission and allows when present', () => {
+  it('guestGuard allows when unauthenticated and redirects to "/" when authenticated', () => {
+    const allowed = TestBed.runInInjectionContext(() =>
+      guestGuard(route, state),
+    );
+    expect(allowed).toBe(true);
+
+    authService.setUser({ id: '1', name: 'User', permissions: [] });
+    const redirected = TestBed.runInInjectionContext(() =>
+      guestGuard(route, state),
+    );
+    expect(redirected).toBeInstanceOf(UrlTree);
+    expect(router.serializeUrl(redirected as UrlTree)).toBe('/');
+  });
+
+  it('permissionGuard redirects to "/login" when unauthenticated, fallback route when missing permission, and allows when present', () => {
     const guard = permissionGuard('fiscal:read', '/acesso-negado');
 
+    const unauthenticated = TestBed.runInInjectionContext(() =>
+      guard(route, state),
+    );
+    expect(unauthenticated).toBeInstanceOf(UrlTree);
+    expect(router.serializeUrl(unauthenticated as UrlTree)).toBe('/login');
+
+    authService.setUser({ id: '1', name: 'User', permissions: [] });
     const denied = TestBed.runInInjectionContext(() => guard(route, state));
     expect(denied).toBeInstanceOf(UrlTree);
     expect(router.serializeUrl(denied as UrlTree)).toBe('/acesso-negado');

@@ -1,17 +1,25 @@
 import 'zone.js';
 import 'zone.js/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '@nxseed2/auth';
 import { App } from './app';
 import { PORTAL_RUNTIME_CONFIG } from './core/runtime-config';
 
+@Component({
+  standalone: true,
+  template: '<p>Login</p>',
+})
+class DummyLoginComponent {}
+
 describe('App', () => {
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'login', component: DummyLoginComponent }]),
         {
           provide: PORTAL_RUNTIME_CONFIG,
           useValue: {
@@ -39,26 +47,33 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should render title', async () => {
+  it('hides the shell when unauthenticated', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.sidenav-brand')).toBeNull();
+  });
+
+  it('renders shell, filters modules by permissions, and logs out to /login', async () => {
+    const authService = TestBed.inject(AuthService);
+    const router = TestBed.inject(Router);
+    authService.setUser({ id: '1', name: 'Carlos', permissions: [] });
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.sidenav-brand')?.textContent).toContain(
       'Portal Corporativo',
     );
+    expect(compiled.querySelector('.current-user')?.textContent).toContain(
+      'Carlos',
+    );
     expect(compiled.querySelector('.environment')?.textContent).toContain(
       'Ambiente de teste',
     );
-  });
-
-  it('filters sidenav modules by user permissions', async () => {
-    const authService = TestBed.inject(AuthService);
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Início');
     expect(compiled.textContent).not.toContain('Fiscal');
 
@@ -71,5 +86,15 @@ describe('App', () => {
     await fixture.whenStable();
 
     expect(compiled.textContent).toContain('Fiscal');
+
+    const logoutButton = Array.from(compiled.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'Sair',
+    ) as HTMLButtonElement;
+    logoutButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(authService.isAuthenticated()).toBe(false);
+    expect(router.url).toBe('/login');
   });
 });

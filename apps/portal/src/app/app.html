@@ -1,3 +1,4 @@
+@if (isAuthenticated()) {
 <div class="app-shell d-flex">
   <lib-sidenav
     [modules]="visibleModules()"
@@ -23,11 +24,30 @@
         >
           &#9776;
         </button>
-        <span class="environment badge text-bg-light"
-          >{{ environmentLabel }}</span
-        >
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          @if (currentUser(); as user) {
+          <span class="current-user text-white small fw-semibold"
+            >{{ user.name }}</span
+          >
+          }
+          <span class="environment badge text-bg-light"
+            >{{ environmentLabel }}</span
+          >
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm"
+            (click)="logout()"
+          >
+            Sair
+          </button>
+        </div>
       </div>
     </header>
-    <main class="container-xl py-4 py-lg-5 flex-grow-1"><router-outlet /></main>
+    <main class="container-xl py-4 py-lg-5 flex-grow-1">
+      <router-outlet />
+    </main>
   </div>
 </div>
+} @else {
+<router-outlet />
+}

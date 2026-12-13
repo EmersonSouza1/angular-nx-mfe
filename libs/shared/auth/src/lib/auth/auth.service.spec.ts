@@ -5,6 +5,7 @@ describe('AuthService', () => {
   let service: AuthService;
 
   beforeEach(() => {
+    sessionStorage.clear();
     TestBed.configureTestingModule({});
     service = TestBed.inject(AuthService);
   });
@@ -47,5 +48,26 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
     expect(service.isAuthenticated()).toBe(false);
     expect(service.getAccessToken()).toBeNull();
+    expect(sessionStorage.getItem('portal.auth.user')).toBeNull();
+  });
+
+  it('persists user in sessionStorage and restores on a fresh AuthService instance', () => {
+    const user = {
+      id: 'user-2',
+      name: 'Ana Silva',
+      email: 'admin@portal.local',
+      permissions: ['fiscal:read'],
+      accessToken: 'jwt-456',
+    };
+
+    service.setUser(user);
+    expect(sessionStorage.getItem('portal.auth.user')).toBeTruthy();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const restoredService = TestBed.inject(AuthService);
+
+    expect(restoredService.isAuthenticated()).toBe(true);
+    expect(restoredService.currentUser()).toEqual(user);
   });
 });
