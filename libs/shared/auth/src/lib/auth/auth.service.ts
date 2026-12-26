@@ -5,8 +5,10 @@ import {
   InjectionToken,
   signal,
 } from '@angular/core';
+import { PORTAL_EVENT_BUS } from '@nxseed2/contracts';
 
 export type AuthStorageMode = 'session' | 'memory';
+export type AuthLogoutReason = 'manual' | 'unauthorized' | 'expired';
 
 export const AUTH_STORAGE_MODE = new InjectionToken<AuthStorageMode>(
   'AUTH_STORAGE_MODE',
@@ -22,6 +24,7 @@ export interface PortalUser {
   email?: string;
   permissions: readonly string[];
   accessToken?: string;
+  expiresAt?: number;
 }
 
 const AUTH_STORAGE_KEY = 'portal.auth.user';
@@ -29,20 +32,35 @@ const AUTH_STORAGE_KEY = 'portal.auth.user';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly storageMode = inject(AUTH_STORAGE_MODE);
+  private readonly eventBus = inject(PORTAL_EVENT_BUS, { optional: true });
   private readonly currentUserState = signal<PortalUser | null>(
     this.readStoredUser(),
   );
   readonly currentUser = this.currentUserState.asReadonly();
-  readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  readonly isAuthenticated = computed(() => {
+    const user = this.currentUser();
+    return user !== null && !this.isUserExpired(user);
+  });
 
   setUser(user: PortalUser): void {
     this.currentUserState.set(user);
     this.writeStoredUser(user);
+    this.eventBus?.emit({ type: 'auth:login', userId: user.id });
   }
 
-  clear(): void {
+  clear(reason: AuthLogoutReason = 'manual'): void {
     this.currentUserState.set(null);
     this.removeStoredUser();
+    this.eventBus?.emit({ type: 'auth:logout', reason });
+  }
+
+  isTokenExpired(now = Date.now()): boolean {
+    const user = this.currentUser();
+    return user ? this.isUserExpired(user, now) : true;
+  }
+
+  private isUserExpired(user: PortalUser, now = Date.now()): boolean {
+    return typeof user.expiresAt === 'number' && user.expiresAt <= now;
   }
 
   private readStoredUser(): PortalUser | null {
@@ -65,7 +83,12 @@ export class AuthService {
         typeof parsed.name === 'string' &&
         Array.isArray(parsed.permissions)
       ) {
-        return parsed as PortalUser;
+        const user = parsed as PortalUser;
+        if (this.isUserExpired(user)) {
+          this.removeStoredUser();
+          return null;
+        }
+        return user;
       }
 
       return null;

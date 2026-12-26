@@ -2,10 +2,12 @@ const {
   withNativeFederation,
   fromPackageJson,
   shareAngularLocales,
+  autoShareScope,
 } = require('@angular-architects/native-federation/config');
 
 module.exports = withNativeFederation({
   name: 'portal',
+  shareScope: autoShareScope({ level: 'minor' }),
   shared: {
     ...fromPackageJson({
       singleton: true,
@@ -20,5 +22,6 @@ module.exports = withNativeFederation({
   features: {
     ignoreUnusedDeps: true,
     denseExternals: true,
+    integrityHashes: true,
   },
 });

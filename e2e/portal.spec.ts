@@ -23,6 +23,7 @@ test.describe('Portal Corporativo E2E', () => {
       page.getByRole('heading', { name: 'Obrigações fiscais' }),
     ).toBeVisible();
     await expect(page.getByText('ICMS 06/2026')).toBeVisible();
+    await expect(page).toHaveTitle('Obrigações fiscais — Portal Corporativo');
     expect(page.url()).toBe('http://localhost:4200/');
 
     await sidenav.getByRole('link', { name: 'Visão geral' }).click();
@@ -30,13 +31,15 @@ test.describe('Portal Corporativo E2E', () => {
       page.getByRole('heading', { name: 'Módulo Fiscal' }),
     ).toBeVisible();
     await expect(page.getByText('Obrigações abertas')).toBeVisible();
+    await expect(page).toHaveTitle('Módulo Fiscal — Portal Corporativo');
     expect(page.url()).toBe('http://localhost:4200/');
 
     await page.reload();
     await expect(
-      page.getByRole('heading', { name: 'Central de módulos corporativos' }),
+      page.getByRole('heading', { name: 'Módulo Fiscal' }),
     ).toBeVisible();
     await expect(page.getByText('Ana Silva')).toBeVisible();
+    expect(page.url()).toBe('http://localhost:4200/');
 
     await page.getByRole('button', { name: 'Sair' }).click();
     await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();

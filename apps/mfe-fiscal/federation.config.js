@@ -2,10 +2,12 @@ const {
   withNativeFederation,
   fromPackageJson,
   shareAngularLocales,
+  autoShareScope,
 } = require('@angular-architects/native-federation/config');
 
 module.exports = withNativeFederation({
   name: 'mfe-fiscal',
+  shareScope: autoShareScope({ level: 'minor' }),
   exposes: {
     './routes': './apps/mfe-fiscal/src/app/app.routes.ts',
   },
@@ -23,5 +25,6 @@ module.exports = withNativeFederation({
   features: {
     ignoreUnusedDeps: true,
     denseExternals: true,
+    integrityHashes: true,
   },
 });

@@ -97,4 +97,32 @@ describe('HiddenPathLocationStrategy', () => {
     expect(strategy.path()).toBe('/fiscal/obrigacoes');
     expect(listener).toHaveBeenCalledWith(event);
   });
+
+  it('restores __portalUrl from history state on reload when pathname is baseHref', () => {
+    TestBed.resetTestingModule();
+    currentState = { __portalUrl: '/fiscal/obrigacoes' };
+    const reloadLocationMock = {
+      ...platformLocationMock,
+      pathname: '/',
+      search: '',
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PlatformLocation, useValue: reloadLocationMock },
+        { provide: LocationStrategy, useClass: HiddenPathLocationStrategy },
+      ],
+    });
+
+    const reloadedStrategy = TestBed.inject(
+      LocationStrategy,
+    ) as HiddenPathLocationStrategy;
+
+    expect(reloadedStrategy.path()).toBe('/fiscal/obrigacoes');
+    expect(reloadLocationMock.replaceState).toHaveBeenLastCalledWith(
+      { __portalUrl: '/fiscal/obrigacoes' },
+      '',
+      '/',
+    );
+  });
 });

@@ -125,4 +125,47 @@ describe('LoginComponent', () => {
       'E-mail ou senha inválidos.',
     );
   });
+
+  it('hides demonstration profiles when authMode is http or environment is production', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([{ path: '', component: DummyHomeComponent }]),
+        {
+          provide: PORTAL_RUNTIME_CONFIG,
+          useValue: {
+            environment: {
+              name: 'prod',
+              label: 'Produção',
+              production: true,
+            },
+            federationManifestUrl: '/assets/federation.manifest.json',
+            apiUrl: 'https://api.corp.local',
+            apiVersion: 'v1',
+            rootUrl: 'https://portal.corp.local',
+            systemId: 'portal',
+            apiCore: 'https://api.corp.local/core',
+            apiNotificationUrl: 'https://api.corp.local/notifications',
+            systemExternalCode: 'PORTAL',
+            authMode: 'http',
+            auth: {
+              clientId: 'cid',
+              authority: 'https://auth.corp.local',
+              redirectUri: 'https://portal.corp.local',
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(
+      element.querySelector('section[aria-label="Perfis de demonstração"]'),
+    ).toBeNull();
+  });
 });

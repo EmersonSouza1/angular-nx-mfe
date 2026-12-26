@@ -16,6 +16,9 @@ export interface DemoAuthAccount {
 
 export interface AuthProvider {
   login(credentials: LoginCredentials): Observable<PortalUser>;
+  refresh?(): Observable<PortalUser>;
+  restoreSession?(): Observable<PortalUser | null>;
+  logout?(): Observable<void>;
 }
 
 interface LocalAccountEntry extends DemoAuthAccount {

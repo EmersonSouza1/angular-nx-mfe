@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '@nxseed2/auth';
+import { PORTAL_EVENT_BUS } from '@nxseed2/contracts';
 import { App } from './app';
+import { PortalEventBusService } from './core/portal-event-bus.service';
 import { PORTAL_RUNTIME_CONFIG } from './core/runtime-config';
 
 @Component({
@@ -18,6 +21,10 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter([{ path: 'login', component: DummyLoginComponent }]),
+        {
+          provide: PORTAL_EVENT_BUS,
+          useExisting: PortalEventBusService,
+        },
         {
           provide: PORTAL_RUNTIME_CONFIG,
           useValue: {
@@ -102,5 +109,21 @@ describe('App', () => {
 
     expect(authService.isAuthenticated()).toBe(false);
     expect(router.url).toBe('/login');
+  });
+
+  it('updates document title when navigation:title events are emitted on PORTAL_EVENT_BUS', async () => {
+    const eventBus = TestBed.inject(PORTAL_EVENT_BUS);
+    const titleService = TestBed.inject(Title);
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(titleService.getTitle()).toBe('Portal Corporativo');
+
+    eventBus.emit({ type: 'navigation:title', title: 'Obrigações fiscais' });
+    expect(titleService.getTitle()).toBe(
+      'Obrigações fiscais — Portal Corporativo',
+    );
   });
 });

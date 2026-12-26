@@ -1,5 +1,10 @@
 import { Route } from '@angular/router';
-import { authGuard, guestGuard, permissionGuard } from '@nxseed2/auth';
+import {
+  authGuard,
+  childPermissionGuard,
+  guestGuard,
+  permissionGuard,
+} from '@nxseed2/auth';
 import { PortalRuntimeConfig } from '@nxseed2/contracts';
 import { HomeComponent } from '../home.component';
 import { AccessDeniedComponent } from './access-denied.component';
@@ -15,16 +20,21 @@ export function buildPortalRoutes(config: PortalRuntimeConfig): Route[] {
       const guards = mod.requiredPermission
         ? [authGuard, permissionGuard(mod.requiredPermission, '/acesso-negado')]
         : [authGuard];
+      const childGuards = mod.children?.length
+        ? [childPermissionGuard(mod.children, '/acesso-negado')]
+        : undefined;
 
       return {
         path,
         canActivate: guards,
+        ...(childGuards ? { canActivateChild: childGuards } : {}),
         loadChildren: () =>
           loadRemoteRoutes(
             remote.remoteName,
             remote.exposedModule,
             remote.exportName,
             mod.label,
+            { remoteRoute: mod.route },
           ),
       };
     });

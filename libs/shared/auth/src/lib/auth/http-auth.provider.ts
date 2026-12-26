@@ -11,7 +11,21 @@ export class HttpAuthProvider implements AuthProvider {
   private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG);
 
   login(credentials: LoginCredentials): Observable<PortalUser> {
-    const baseUrl = this.runtimeConfig.apiUrl.replace(/\/+$/, '');
-    return this.http.post<PortalUser>(`${baseUrl}/auth/login`, credentials);
+    return this.http.post<PortalUser>(
+      `${this.baseUrl()}/auth/login`,
+      credentials,
+    );
+  }
+
+  refresh(): Observable<PortalUser> {
+    return this.http.post<PortalUser>(`${this.baseUrl()}/auth/refresh`, {});
+  }
+
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl()}/auth/logout`, {});
+  }
+
+  private baseUrl(): string {
+    return this.runtimeConfig.apiUrl.replace(/\/+$/, '');
   }
 }

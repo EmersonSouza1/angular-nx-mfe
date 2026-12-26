@@ -111,27 +111,29 @@ import { PORTAL_RUNTIME_CONFIG } from './runtime-config';
             </button>
           </form>
 
-          <hr class="my-4" />
+          @if (showDemoAccounts) {
+            <hr class="my-4" />
 
-          <section aria-label="Perfis de demonstração">
-            <h2 class="h6 text-body-secondary fw-semibold mb-2">
-              Perfis de demonstração
-            </h2>
-            <div class="d-grid gap-2">
-              @for (account of demoAccounts; track account.email) {
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary btn-sm text-start"
-                  (click)="fillDemoAccount(account)"
-                >
-                  <span class="d-block fw-semibold">{{ account.label }}</span>
-                  <span class="d-block small text-body-secondary">
-                    {{ account.email }} &middot; {{ account.description }}
-                  </span>
-                </button>
-              }
-            </div>
-          </section>
+            <section aria-label="Perfis de demonstração">
+              <h2 class="h6 text-body-secondary fw-semibold mb-2">
+                Perfis de demonstração
+              </h2>
+              <div class="d-grid gap-2">
+                @for (account of demoAccounts; track account.email) {
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm text-start"
+                    (click)="fillDemoAccount(account)"
+                  >
+                    <span class="d-block fw-semibold">{{ account.label }}</span>
+                    <span class="d-block small text-body-secondary">
+                      {{ account.email }} &middot; {{ account.description }}
+                    </span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
         </div>
       </section>
     </main>
@@ -151,6 +153,9 @@ export class LoginComponent {
   protected readonly error = signal('');
   protected readonly demoAccounts = DEMO_AUTH_ACCOUNTS;
   protected readonly environmentLabel = this.runtimeConfig.environment.label;
+  protected readonly showDemoAccounts =
+    !this.runtimeConfig.environment.production &&
+    (this.runtimeConfig.authMode ?? 'local') === 'local';
 
   protected fillDemoAccount(account: DemoAuthAccount): void {
     this.email.set(account.email);

@@ -8,7 +8,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { FiscalObligation, FiscalObligationStatus } from '@nxseed2/contracts';
+import {
+  FiscalObligation,
+  FiscalObligationStatus,
+  PORTAL_EVENT_BUS,
+} from '@nxseed2/contracts';
 import { PageHeaderComponent } from '@nxseed2/ui';
 import { take } from 'rxjs';
 import { FiscalObligationsService } from './fiscal-obligations.service';
@@ -74,6 +78,7 @@ import { FiscalObligationsService } from './fiscal-obligations.service';
 export class FiscalDashboardComponent {
   private readonly service = inject(FiscalObligationsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly eventBus = inject(PORTAL_EVENT_BUS, { optional: true });
 
   protected readonly obligations = signal<readonly FiscalObligation[]>([]);
   protected readonly loading = signal(true);
@@ -103,6 +108,7 @@ export class FiscalDashboardComponent {
   ]);
 
   constructor() {
+    this.eventBus?.emit({ type: 'navigation:title', title: 'Módulo Fiscal' });
     this.load();
   }
 

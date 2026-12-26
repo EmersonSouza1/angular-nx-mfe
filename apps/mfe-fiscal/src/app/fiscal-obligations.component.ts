@@ -9,7 +9,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { FiscalObligation, FiscalObligationStatus } from '@nxseed2/contracts';
+import {
+  FiscalObligation,
+  FiscalObligationStatus,
+  PORTAL_EVENT_BUS,
+  PORTAL_RUNTIME_CONFIG,
+} from '@nxseed2/contracts';
 import { EmptyStateComponent, PageHeaderComponent } from '@nxseed2/ui';
 import { take } from 'rxjs';
 import { FiscalObligationsService } from './fiscal-obligations.service';
@@ -32,7 +37,11 @@ import { FiscalObligationsService } from './fiscal-obligations.service';
         title="Obrigações fiscais"
         description="Consulte vencimentos, valores e o andamento das obrigações da empresa."
       >
-        <span actions class="badge text-bg-warning">Dados demonstrativos</span>
+        @if (isDemoMode) {
+          <span actions class="badge text-bg-warning"
+            >Dados demonstrativos</span
+          >
+        }
       </lib-page-header>
 
       <div class="row g-3 mb-4">
@@ -155,6 +164,13 @@ import { FiscalObligationsService } from './fiscal-obligations.service';
 export class FiscalObligationsComponent {
   private readonly service = inject(FiscalObligationsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG, {
+    optional: true,
+  });
+  private readonly eventBus = inject(PORTAL_EVENT_BUS, { optional: true });
+
+  protected readonly isDemoMode =
+    (this.runtimeConfig?.dataSourceMode ?? 'demo') === 'demo';
 
   protected readonly obligations = signal<readonly FiscalObligation[]>([]);
   protected readonly loading = signal(true);
@@ -196,6 +212,10 @@ export class FiscalObligationsComponent {
   ]);
 
   constructor() {
+    this.eventBus?.emit({
+      type: 'navigation:title',
+      title: 'Obrigações fiscais',
+    });
     this.load();
   }
 

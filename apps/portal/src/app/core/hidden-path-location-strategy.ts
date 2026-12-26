@@ -25,10 +25,19 @@ export class HiddenPathLocationStrategy extends LocationStrategy {
       appBaseHref ?? (this.platformLocation.getBaseHrefFromDOM() || '/');
 
     const initialPath = `${this.platformLocation.pathname}${this.platformLocation.search}`;
-    this.currentPath = initialPath || '/';
+    const existingState = this.platformLocation.getState() as
+      HiddenLocationState | null | undefined;
+    const restoredPath =
+      this.isBasePath(initialPath) &&
+      typeof existingState?.__portalUrl === 'string' &&
+      existingState.__portalUrl.startsWith('/')
+        ? existingState.__portalUrl
+        : initialPath;
+
+    this.currentPath = restoredPath || '/';
 
     this.platformLocation.replaceState(
-      this.buildState(this.platformLocation.getState(), this.currentPath),
+      this.buildState(existingState, this.currentPath),
       '',
       this.baseHref,
     );
@@ -99,6 +108,10 @@ export class HiddenPathLocationStrategy extends LocationStrategy {
 
   override getBaseHref(): string {
     return this.baseHref;
+  }
+
+  private isBasePath(path: string): boolean {
+    return path === '' || path === '/' || path === this.baseHref;
   }
 
   private joinUrl(url: string, queryParams: string): string {

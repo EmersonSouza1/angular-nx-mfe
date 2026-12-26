@@ -1,6 +1,18 @@
-import type { PortalModule, PortalRuntimeConfig } from '@nxseed2/contracts';
+import type {
+  PortalAuthMode,
+  PortalDataSourceMode,
+  PortalModule,
+  PortalRuntimeConfig,
+} from '@nxseed2/contracts';
+
+const VALID_AUTH_MODES: readonly PortalAuthMode[] = ['local', 'http', 'bff'];
+const VALID_DATA_SOURCE_MODES: readonly PortalDataSourceMode[] = [
+  'demo',
+  'http',
+];
 
 let runtimeConfig: PortalRuntimeConfig | undefined;
+let federationManifest: Readonly<Record<string, string>> = Object.freeze({});
 
 export async function loadPortalRuntimeConfig(
   url = '/portal-config.json',
@@ -26,6 +38,48 @@ export async function loadPortalRuntimeConfig(
     ...(frozenModules ? { modules: frozenModules } : {}),
   });
   return runtimeConfig;
+}
+
+export async function loadFederationManifest(
+  url: string,
+): Promise<Readonly<Record<string, string>>> {
+  const response = await fetch(url, { cache: 'no-store' });
+
+  if (!response.ok) {
+    throw new Error(
+      `Não foi possível carregar o manifesto de federação ${url}: HTTP ${response.status}`,
+    );
+  }
+
+  const parsed = (await response.json()) as unknown;
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('Manifesto de federação inválido: esperado objeto JSON.');
+  }
+
+  const entries: Record<string, string> = {};
+  for (const [remoteName, remoteEntryUrl] of Object.entries(parsed)) {
+    if (typeof remoteEntryUrl !== 'string' || remoteEntryUrl.trim() === '') {
+      throw new Error(
+        `Manifesto de federação inválido para o remote "${remoteName}".`,
+      );
+    }
+    entries[remoteName] = remoteEntryUrl;
+  }
+
+  federationManifest = Object.freeze(entries);
+  return federationManifest;
+}
+
+export function getFederationManifest(): Readonly<Record<string, string>> {
+  return federationManifest;
+}
+
+export function setFederationManifest(manifest: Record<string, string>): void {
+  federationManifest = Object.freeze({ ...manifest });
+}
+
+export function resetFederationManifest(): void {
+  federationManifest = Object.freeze({});
 }
 
 export function getPortalRuntimeConfig(): PortalRuntimeConfig {
@@ -63,6 +117,20 @@ function validateRuntimeConfig(config: PortalRuntimeConfig): void {
 
   if (typeof config?.environment?.production !== 'boolean') {
     missing.push('environment.production');
+  }
+
+  if (
+    config?.authMode !== undefined &&
+    !VALID_AUTH_MODES.includes(config.authMode)
+  ) {
+    missing.push('authMode');
+  }
+
+  if (
+    config?.dataSourceMode !== undefined &&
+    !VALID_DATA_SOURCE_MODES.includes(config.dataSourceMode)
+  ) {
+    missing.push('dataSourceMode');
   }
 
   if (config?.modules !== undefined) {

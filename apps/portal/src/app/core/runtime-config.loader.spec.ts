@@ -1,8 +1,11 @@
 import type { PortalRuntimeConfig } from '@nxseed2/contracts';
 import { vi } from 'vitest';
 import {
+  getFederationManifest,
   getPortalRuntimeConfig,
+  loadFederationManifest,
   loadPortalRuntimeConfig,
+  resetFederationManifest,
   resetPortalRuntimeConfig,
 } from './runtime-config.loader';
 
@@ -37,6 +40,7 @@ describe('runtime-config.loader', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     resetPortalRuntimeConfig();
+    resetFederationManifest();
   });
 
   it('throws when getPortalRuntimeConfig is called before loading', () => {
@@ -150,5 +154,44 @@ describe('runtime-config.loader', () => {
     expect(Object.isFrozen(loaded.modules?.[0]?.remote)).toBe(true);
     expect(Object.isFrozen(loaded.modules?.[0]?.children)).toBe(true);
     expect(Object.isFrozen(loaded.modules?.[0]?.children?.[0])).toBe(true);
+  });
+
+  it('rejects unsupported authMode and dataSourceMode values', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          ...createValidConfig(),
+          authMode: 'invalid-mode',
+          dataSourceMode: 'invalid-ds',
+        }),
+      }),
+    );
+
+    await expect(loadPortalRuntimeConfig()).rejects.toThrow(
+      'Configuração de runtime inválida: authMode, dataSourceMode',
+    );
+  });
+
+  it('loads, validates, and freezes the federation manifest', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          'mfe-fiscal': 'http://localhost:4201/remoteEntry.json',
+        }),
+      }),
+    );
+
+    const manifest = await loadFederationManifest(
+      '/assets/federation.manifest.json',
+    );
+    expect(manifest['mfe-fiscal']).toBe(
+      'http://localhost:4201/remoteEntry.json',
+    );
+    expect(getFederationManifest()).toBe(manifest);
+    expect(Object.isFrozen(manifest)).toBe(true);
   });
 });

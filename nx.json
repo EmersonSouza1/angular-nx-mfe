@@ -9,7 +9,7 @@
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json"
     ],
-    "sharedGlobals": []
+    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json"]
   },
   "plugins": [
     {
@@ -26,6 +26,16 @@
     }
   ],
   "targetDefaults": {
+    "build": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": [
+        "production",
+        "^production",
+        "{projectRoot}/federation.config.js"
+      ],
+      "outputs": ["{workspaceRoot}/dist/apps/{projectName}"]
+    },
     "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],

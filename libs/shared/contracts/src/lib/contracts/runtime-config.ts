@@ -13,6 +13,9 @@ export interface RuntimeAuthConfig {
   redirectUri: string;
 }
 
+export type PortalAuthMode = 'local' | 'http' | 'bff';
+export type PortalDataSourceMode = 'demo' | 'http';
+
 export interface PortalRuntimeConfig {
   environment: RuntimeEnvironmentInfo;
   federationManifestUrl: string;
@@ -24,8 +27,8 @@ export interface PortalRuntimeConfig {
   apiNotificationUrl: string;
   systemExternalCode: string;
   auth: RuntimeAuthConfig;
-  authMode?: 'local' | 'http';
-  dataSourceMode?: 'demo' | 'http';
+  authMode?: PortalAuthMode;
+  dataSourceMode?: PortalDataSourceMode;
   modules?: readonly PortalModule[];
 }
 

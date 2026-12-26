@@ -39,6 +39,14 @@ describe('buildPortalRoutes', () => {
             exposedModule: './routes',
             exportName: 'MFE_FISCAL_ROUTES',
           },
+          children: [
+            {
+              id: 'fiscal-obligations',
+              label: 'Obrigações',
+              route: '/fiscal/obrigacoes',
+              requiredPermission: 'fiscal:read',
+            },
+          ],
         },
         {
           id: 'local-only',
@@ -53,6 +61,7 @@ describe('buildPortalRoutes', () => {
 
     const fiscalRoute = routes.find((route) => route.path === 'fiscal');
     expect(fiscalRoute?.canActivate).toHaveLength(2);
+    expect(fiscalRoute?.canActivateChild).toHaveLength(1);
     expect(typeof fiscalRoute?.loadChildren).toBe('function');
   });
 });

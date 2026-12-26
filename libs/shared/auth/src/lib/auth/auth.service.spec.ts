@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { PORTAL_EVENT_BUS } from '@nxseed2/contracts';
+import { vi } from 'vitest';
 import { AUTH_STORAGE_MODE, AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -86,5 +88,33 @@ describe('AuthService', () => {
 
     expect(memoryService.isAuthenticated()).toBe(true);
     expect(sessionStorage.getItem('portal.auth.user')).toBeNull();
+  });
+
+  it('emits auth:login and auth:logout events and treats expired sessions as unauthenticated', () => {
+    const emitSpy = vi.fn();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: PORTAL_EVENT_BUS, useValue: { emit: emitSpy } }],
+    });
+    const busService = TestBed.inject(AuthService);
+
+    busService.setUser({
+      id: 'user-exp',
+      name: 'Expirado',
+      permissions: ['fiscal:read'],
+      expiresAt: Date.now() - 1000,
+    });
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'auth:login',
+      userId: 'user-exp',
+    });
+    expect(busService.isAuthenticated()).toBe(false);
+    expect(busService.isTokenExpired()).toBe(true);
+
+    busService.clear('expired');
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'auth:logout',
+      reason: 'expired',
+    });
   });
 });
