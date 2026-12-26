@@ -17,15 +17,23 @@
     },
     "esbuild": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/portal",
         "browser": "apps/portal/src/main.ts",
-        "polyfills": ["zone.js", "es-module-shims"],
+        "polyfills": ["es-module-shims"],
         "tsConfig": "apps/portal/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": [
+              "import",
+              "global-builtin",
+              "color-functions",
+              "if-function"
+            ]
+          }
+        },
         "assets": [
           {
             "glob": "**/*",
@@ -38,7 +46,7 @@
           }
         ],
         "styles": [
-          "bootstrap/dist/css/bootstrap.min.css",
+          "libs/shared/ui/src/styles/bootstrap-portal.scss",
           "libs/shared/ui/src/styles/design-tokens.scss",
           "apps/portal/src/styles.scss"
         ]
@@ -85,9 +93,6 @@
         "development": { "buildTarget": "portal:esbuild:development" }
       },
       "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@angular/build:unit-test",

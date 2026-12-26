@@ -1,3 +1,6 @@
+import { InjectionToken } from '@angular/core';
+import { PortalModule } from './module-contracts';
+
 export interface RuntimeEnvironmentInfo {
   name: string;
   label: string;
@@ -10,6 +13,9 @@ export interface RuntimeAuthConfig {
   redirectUri: string;
 }
 
+export type PortalAuthMode = 'local' | 'http' | 'bff';
+export type PortalDataSourceMode = 'demo' | 'http';
+
 export interface PortalRuntimeConfig {
   environment: RuntimeEnvironmentInfo;
   federationManifestUrl: string;
@@ -21,4 +27,11 @@ export interface PortalRuntimeConfig {
   apiNotificationUrl: string;
   systemExternalCode: string;
   auth: RuntimeAuthConfig;
+  authMode?: PortalAuthMode;
+  dataSourceMode?: PortalDataSourceMode;
+  modules?: readonly PortalModule[];
 }
+
+export const PORTAL_RUNTIME_CONFIG = new InjectionToken<PortalRuntimeConfig>(
+  'PORTAL_RUNTIME_CONFIG',
+);

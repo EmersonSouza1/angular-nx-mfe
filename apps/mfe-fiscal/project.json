@@ -11,7 +11,10 @@
       "options": {},
       "configurations": {
         "production": { "target": "mfe-fiscal:esbuild:production" },
-        "development": { "target": "mfe-fiscal:esbuild:development", "dev": true }
+        "development": {
+          "target": "mfe-fiscal:esbuild:development",
+          "dev": true
+        }
       },
       "defaultConfiguration": "production"
     },
@@ -21,9 +24,19 @@
       "options": {
         "outputPath": "dist/apps/mfe-fiscal",
         "browser": "apps/mfe-fiscal/src/main.ts",
-        "polyfills": ["zone.js", "es-module-shims"],
+        "polyfills": ["es-module-shims"],
         "tsConfig": "apps/mfe-fiscal/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": [
+              "import",
+              "global-builtin",
+              "color-functions",
+              "if-function"
+            ]
+          }
+        },
         "assets": [
           {
             "glob": "**/*",
@@ -31,7 +44,7 @@
           }
         ],
         "styles": [
-          "bootstrap/dist/css/bootstrap.min.css",
+          "libs/shared/ui/src/styles/bootstrap-portal.scss",
           "libs/shared/ui/src/styles/design-tokens.scss",
           "apps/mfe-fiscal/src/styles.scss"
         ]
@@ -78,9 +91,6 @@
         "development": { "buildTarget": "mfe-fiscal:esbuild:development" }
       },
       "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@angular/build:unit-test",

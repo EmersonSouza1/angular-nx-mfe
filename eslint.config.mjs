@@ -17,12 +17,32 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
-              sourceTag: 'type:app',
-              onlyDependOnLibsWithTags: ['type:shared'],
+              sourceTag: 'type:contracts',
+              onlyDependOnLibsWithTags: ['type:contracts'],
             },
             {
-              sourceTag: 'type:shared',
-              onlyDependOnLibsWithTags: ['type:shared'],
+              sourceTag: 'type:auth',
+              onlyDependOnLibsWithTags: ['type:contracts', 'type:auth'],
+            },
+            {
+              sourceTag: 'type:ui',
+              onlyDependOnLibsWithTags: ['type:contracts', 'type:ui'],
+            },
+            {
+              sourceTag: 'type:app',
+              onlyDependOnLibsWithTags: [
+                'type:contracts',
+                'type:auth',
+                'type:ui',
+              ],
+            },
+            {
+              sourceTag: 'scope:portal',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:portal'],
+            },
+            {
+              sourceTag: 'scope:fiscal',
+              onlyDependOnLibsWithTags: ['scope:shared', 'scope:fiscal'],
             },
           ],
         },

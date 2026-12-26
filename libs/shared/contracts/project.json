@@ -4,17 +4,6 @@
   "sourceRoot": "libs/shared/contracts/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": ["type:shared", "scope:shared"],
-  "targets": {
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{options.reportsDirectory}"],
-      "options": {
-        "reportsDirectory": "../../../coverage/libs/shared/contracts"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  }
+  "tags": ["type:contracts", "scope:shared"],
+  "targets": {}
 }

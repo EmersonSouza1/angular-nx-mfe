@@ -46,3 +46,7 @@ Thumbs.db
 __screenshots__/
 
 vitest.config.*.timestamp*
+
+# Playwright
+test-results/
+playwright-report/
