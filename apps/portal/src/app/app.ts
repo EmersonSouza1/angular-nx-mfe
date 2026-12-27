@@ -17,6 +17,7 @@ import {
 } from '@nxseed2/contracts';
 import { SidenavComponent, ToastContainerComponent } from '@nxseed2/ui';
 import { catchError, EMPTY, take } from 'rxjs';
+import { PortalModuleRegistryService } from './core/portal-module-registry.service';
 import { PortalNotificationCenter } from './core/portal-notifications.service';
 import { PORTAL_RUNTIME_CONFIG } from './core/runtime-config';
 
@@ -29,6 +30,7 @@ import { PORTAL_RUNTIME_CONFIG } from './core/runtime-config';
 })
 export class App {
   private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG);
+  private readonly moduleRegistry = inject(PortalModuleRegistryService);
   private readonly authService = inject(AuthService);
   private readonly authProvider = inject(AUTH_PROVIDER, { optional: true });
   private readonly router = inject(Router);
@@ -47,14 +49,13 @@ export class App {
   protected readonly currentUser = this.authService.currentUser;
   protected readonly notifications = this.notificationService.notifications;
 
-  private readonly allModules: readonly PortalModule[] = [
-    { id: 'home', label: 'Início', route: '/' },
-    ...(this.runtimeConfig.modules ?? []),
-  ];
-
-  protected readonly visibleModules = computed(() =>
-    this.filterModulesByPermission(this.allModules),
-  );
+  protected readonly visibleModules = computed(() => {
+    const allModules: readonly PortalModule[] = [
+      { id: 'home', label: 'Início', route: '/' },
+      ...this.moduleRegistry.modules(),
+    ];
+    return this.filterModulesByPermission(allModules);
+  });
 
   constructor() {
     this.titleService.setTitle(this.title);

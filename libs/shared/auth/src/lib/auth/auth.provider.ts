@@ -35,7 +35,7 @@ const LOCAL_ACCOUNTS: readonly LocalAccountEntry[] = [
       id: 'user-admin',
       name: 'Ana Silva',
       email: 'admin@portal.local',
-      permissions: ['fiscal:read'],
+      permissions: ['fiscal:read', 'cadastros:read'],
       accessToken: 'local-demo-token-admin',
     },
   },

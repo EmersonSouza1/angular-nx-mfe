@@ -7,6 +7,7 @@ export interface LoadRemoteRoutesOptions {
   retryDelayMs?: number;
   timeoutMs?: number;
   remoteRoute?: string;
+  remoteEntry?: string;
   loader?: typeof loadRemoteModule;
 }
 
@@ -64,10 +65,14 @@ export async function loadRemoteRoutes(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const remoteModule = await withTimeout(
-        loader<Record<string, unknown>>(remoteName, exposedModule),
-        timeoutMs,
-      );
+      const remotePromise = options.remoteEntry
+        ? loader<Record<string, unknown>>({
+            remoteName,
+            remoteEntry: options.remoteEntry,
+            exposedModule,
+          })
+        : loader<Record<string, unknown>>(remoteName, exposedModule);
+      const remoteModule = await withTimeout(remotePromise, timeoutMs);
       const routes = remoteModule?.[exportName];
 
       if (!Array.isArray(routes)) {

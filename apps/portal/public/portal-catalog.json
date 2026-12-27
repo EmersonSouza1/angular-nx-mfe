@@ -1,0 +1,262 @@
+{
+  "modules": [
+    {
+      "id": "cadastros",
+      "label": "Cadastros dinâmicos",
+      "description": "Telas geradas dinamicamente a partir de metadados JSON servidos pelo catálogo.",
+      "route": "/cadastros",
+      "requiredPermission": "cadastros:read",
+      "children": [
+        {
+          "id": "cadastros-fornecedores",
+          "label": "Fornecedores",
+          "route": "/cadastros/fornecedores",
+          "requiredPermission": "cadastros:read",
+          "dynamicScreen": {
+            "schemaId": "fornecedores"
+          }
+        },
+        {
+          "id": "cadastros-solicitacoes",
+          "label": "Nova solicitação",
+          "route": "/cadastros/solicitacoes",
+          "requiredPermission": "cadastros:read",
+          "dynamicScreen": {
+            "schemaId": "solicitacoes"
+          }
+        }
+      ]
+    }
+  ],
+  "screens": {
+    "fornecedores": {
+      "id": "fornecedores",
+      "eyebrow": "Server-Driven UI",
+      "title": "Fornecedores homologados",
+      "description": "Tela de listagem e cadastro renderizada dinamicamente a partir de JSON.",
+      "layout": "crud",
+      "allowCreate": true,
+      "allowDelete": true,
+      "kpis": [
+        {
+          "label": "Total cadastrados",
+          "aggregate": "count",
+          "variant": "primary"
+        },
+        {
+          "label": "Ativos",
+          "aggregate": "countWhere",
+          "field": "status",
+          "equals": "ACTIVE",
+          "variant": "success"
+        },
+        {
+          "label": "Em homologação",
+          "aggregate": "countWhere",
+          "field": "status",
+          "equals": "PENDING",
+          "variant": "warning"
+        },
+        {
+          "label": "Volume anual",
+          "aggregate": "sum",
+          "field": "annualVolume",
+          "format": "currency",
+          "variant": "info"
+        }
+      ],
+      "filters": [
+        {
+          "key": "search",
+          "label": "Buscar fornecedor",
+          "type": "search",
+          "placeholder": "Razão social, CNPJ ou e-mail",
+          "searchFields": ["name", "document", "email"]
+        },
+        {
+          "key": "status",
+          "label": "Situação",
+          "type": "select",
+          "options": [
+            { "label": "Ativo", "value": "ACTIVE" },
+            { "label": "Em homologação", "value": "PENDING" },
+            { "label": "Inativo", "value": "INACTIVE" }
+          ]
+        }
+      ],
+      "columns": [
+        { "key": "name", "label": "Razão social" },
+        { "key": "document", "label": "CNPJ" },
+        { "key": "email", "label": "E-mail" },
+        {
+          "key": "annualVolume",
+          "label": "Volume anual",
+          "format": "currency",
+          "align": "end"
+        },
+        {
+          "key": "status",
+          "label": "Situação",
+          "format": "badge",
+          "badges": {
+            "ACTIVE": { "label": "Ativo", "variant": "success" },
+            "PENDING": { "label": "Em homologação", "variant": "warning" },
+            "INACTIVE": { "label": "Inativo", "variant": "secondary" }
+          }
+        }
+      ],
+      "form": {
+        "title": "Cadastrar fornecedor",
+        "submitLabel": "Salvar fornecedor",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Razão social",
+            "type": "text",
+            "placeholder": "Ex.: Tech Sul Ltda",
+            "hint": "Informe o nome empresarial completo.",
+            "colSpan": 6,
+            "validation": { "required": true, "minLength": 3 }
+          },
+          {
+            "name": "document",
+            "label": "CNPJ",
+            "type": "text",
+            "placeholder": "00.000.000/0001-00",
+            "colSpan": 6,
+            "validation": { "required": true, "minLength": 14 }
+          },
+          {
+            "name": "email",
+            "label": "E-mail comercial",
+            "type": "email",
+            "placeholder": "contato@empresa.com.br",
+            "autocomplete": "email",
+            "colSpan": 6,
+            "validation": { "required": true }
+          },
+          {
+            "name": "annualVolume",
+            "label": "Volume anual estimado (R$)",
+            "type": "number",
+            "defaultValue": 0,
+            "colSpan": 3,
+            "validation": { "required": true, "min": 0 }
+          },
+          {
+            "name": "status",
+            "label": "Situação",
+            "type": "select",
+            "defaultValue": "ACTIVE",
+            "colSpan": 3,
+            "options": [
+              { "label": "Ativo", "value": "ACTIVE" },
+              { "label": "Em homologação", "value": "PENDING" },
+              { "label": "Inativo", "value": "INACTIVE" }
+            ],
+            "validation": { "required": true }
+          }
+        ]
+      },
+      "dataSource": {
+        "mode": "static",
+        "endpoint": "/cadastros/fornecedores",
+        "idField": "id",
+        "initialData": [
+          {
+            "id": "forn-1",
+            "name": "Alpha Logística Ltda",
+            "document": "12.345.678/0001-90",
+            "email": "comercial@alphalog.com.br",
+            "annualVolume": 185000,
+            "status": "ACTIVE"
+          },
+          {
+            "id": "forn-2",
+            "name": "Beta Tecnologia S.A.",
+            "document": "98.765.432/0001-10",
+            "email": "contratos@betatech.com.br",
+            "annualVolume": 320000,
+            "status": "ACTIVE"
+          },
+          {
+            "id": "forn-3",
+            "name": "Gamma Serviços Industriais",
+            "document": "45.678.912/0001-33",
+            "email": "contato@gammaserv.com.br",
+            "annualVolume": 74500,
+            "status": "PENDING"
+          }
+        ]
+      }
+    },
+    "solicitacoes": {
+      "id": "solicitacoes",
+      "eyebrow": "Server-Driven UI",
+      "title": "Abertura de solicitação interna",
+      "description": "Formulário dinâmico sem necessidade de novo deploy para novos campos.",
+      "layout": "form",
+      "form": {
+        "title": "Dados da solicitação",
+        "submitLabel": "Enviar solicitação",
+        "fields": [
+          {
+            "name": "subject",
+            "label": "Assunto",
+            "type": "text",
+            "placeholder": "Resumo da demanda",
+            "colSpan": 6,
+            "validation": { "required": true, "minLength": 5 }
+          },
+          {
+            "name": "category",
+            "label": "Categoria",
+            "type": "select",
+            "colSpan": 6,
+            "options": [
+              { "label": "Acesso a sistema", "value": "ACCESS" },
+              { "label": "Ajuste fiscal", "value": "FISCAL" },
+              { "label": "Cadastro de parceiro", "value": "PARTNER" }
+            ],
+            "validation": { "required": true }
+          },
+          {
+            "name": "requesterEmail",
+            "label": "E-mail do solicitante",
+            "type": "email",
+            "placeholder": "voce@empresa.com.br",
+            "autocomplete": "email",
+            "colSpan": 6,
+            "validation": { "required": true }
+          },
+          {
+            "name": "dueDate",
+            "label": "Prazo desejado",
+            "type": "date",
+            "colSpan": 6,
+            "validation": { "required": true }
+          },
+          {
+            "name": "details",
+            "label": "Justificativa",
+            "type": "textarea",
+            "hint": "Descreva o contexto para agilizar o atendimento.",
+            "colSpan": 12,
+            "validation": { "required": true, "minLength": 10 }
+          },
+          {
+            "name": "urgent",
+            "label": "Marcar como atendimento prioritário",
+            "type": "checkbox",
+            "defaultValue": false,
+            "colSpan": 12
+          }
+        ]
+      },
+      "dataSource": {
+        "mode": "static",
+        "createEndpoint": "/cadastros/solicitacoes"
+      }
+    }
+  }
+}

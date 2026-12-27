@@ -30,6 +30,12 @@ import { firstValueFrom } from 'rxjs';
 import { GlobalErrorHandler } from './core/global-error-handler';
 import { HiddenPathLocationStrategy } from './core/hidden-path-location-strategy';
 import { PortalEventBusService } from './core/portal-event-bus.service';
+import {
+  DemoPortalCatalogProvider,
+  HttpPortalCatalogProvider,
+  PORTAL_CATALOG_PROVIDER,
+} from './core/portal-catalog.provider';
+import { PortalModuleRegistryService } from './core/portal-module-registry.service';
 import { PortalNotificationCenter } from './core/portal-notifications.service';
 import { buildPortalRoutes } from './core/portal-routes.factory';
 import { PortalTelemetryCenter } from './core/portal-telemetry.service';
@@ -57,8 +63,11 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         const router = inject(Router);
         const config = inject(PORTAL_RUNTIME_CONFIG);
+        const moduleRegistry = inject(PortalModuleRegistryService);
         return async (targetUrl: string) => {
-          router.resetConfig(buildPortalRoutes(config));
+          router.resetConfig(
+            buildPortalRoutes(config, moduleRegistry.modules()),
+          );
           return router.navigateByUrl(targetUrl, { replaceUrl: true });
         };
       },
@@ -99,14 +108,27 @@ export const appConfig: ApplicationConfig = {
         return inject(LocalAuthProvider);
       },
     },
+    {
+      provide: PORTAL_CATALOG_PROVIDER,
+      useFactory: () => {
+        const config = inject(PORTAL_RUNTIME_CONFIG);
+        return (config.dataSourceMode ?? 'demo') === 'http'
+          ? inject(HttpPortalCatalogProvider)
+          : inject(DemoPortalCatalogProvider);
+      },
+    },
     provideAppInitializer(async () => {
       const authProvider = inject(AUTH_PROVIDER);
       const authService = inject(AuthService);
+      const moduleRegistry = inject(PortalModuleRegistryService);
       if (authProvider.restoreSession && !authService.isAuthenticated()) {
         const user = await firstValueFrom(authProvider.restoreSession());
         if (user) {
           authService.setUser(user);
         }
+      }
+      if (authService.isAuthenticated()) {
+        await moduleRegistry.syncCatalog();
       }
     }),
     {

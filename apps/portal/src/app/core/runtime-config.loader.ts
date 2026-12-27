@@ -152,6 +152,9 @@ function freezeModule(mod: PortalModule): PortalModule {
   return Object.freeze({
     ...mod,
     ...(mod.remote ? { remote: Object.freeze({ ...mod.remote }) } : {}),
+    ...(mod.dynamicScreen
+      ? { dynamicScreen: Object.freeze({ ...mod.dynamicScreen }) }
+      : {}),
     ...(mod.children
       ? {
           children: Object.freeze(
@@ -194,6 +197,14 @@ function validateModule(
       mod.remote.exportName.trim() === ''
     ) {
       missing.push(`${path}.remote.exportName`);
+    }
+  }
+  if (mod?.dynamicScreen !== undefined) {
+    if (
+      typeof mod.dynamicScreen?.schemaId !== 'string' ||
+      mod.dynamicScreen.schemaId.trim() === ''
+    ) {
+      missing.push(`${path}.dynamicScreen.schemaId`);
     }
   }
   if (mod?.children !== undefined) {

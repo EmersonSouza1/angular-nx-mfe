@@ -11,7 +11,10 @@
     "test": "nx run-many --target=test --all",
     "start:portal": "nx serve portal",
     "start:mfe-fiscal": "nx serve mfe-fiscal",
-    "start:all": "nx run-many --target=serve --projects=portal,mfe-fiscal --parallel=2"
+    "start:all": "nx run-many --target=serve --projects=portal,mfe-fiscal --parallel=2",
+    "gen:screen": "nx g ./tools/portal-generators:screen",
+    "gen:mfe": "nx g ./tools/portal-generators:mfe",
+    "gen:dynamic-screen": "nx g ./tools/portal-generators:dynamic-screen"
   },
   "private": true,
   "devDependencies": {

@@ -29,6 +29,7 @@ export interface PortalRuntimeConfig {
   auth: RuntimeAuthConfig;
   authMode?: PortalAuthMode;
   dataSourceMode?: PortalDataSourceMode;
+  catalogUrl?: string;
   modules?: readonly PortalModule[];
 }
 

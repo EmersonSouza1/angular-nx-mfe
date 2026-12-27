@@ -1,0 +1,8 @@
+.dynamic-field-error {
+  font-weight: 500;
+}
+
+.form-control:user-invalid,
+.form-select:user-invalid {
+  border-color: var(--bs-form-invalid-border-color, #dc3545);
+}

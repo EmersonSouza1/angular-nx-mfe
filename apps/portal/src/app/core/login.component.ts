@@ -15,6 +15,7 @@ import {
   DemoAuthAccount,
 } from '@nxseed2/auth';
 import { take } from 'rxjs';
+import { PortalModuleRegistryService } from './portal-module-registry.service';
 import { PORTAL_RUNTIME_CONFIG } from './runtime-config';
 
 @Component({
@@ -145,6 +146,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly runtimeConfig = inject(PORTAL_RUNTIME_CONFIG);
+  private readonly moduleRegistry = inject(PortalModuleRegistryService);
 
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -181,8 +183,10 @@ export class LoginComponent {
       .subscribe({
         next: (user) => {
           this.authService.setUser(user);
-          this.submitting.set(false);
-          void this.router.navigateByUrl('/');
+          void this.moduleRegistry.syncCatalog(true).finally(() => {
+            this.submitting.set(false);
+            void this.router.navigateByUrl('/');
+          });
         },
         error: (err: unknown) => {
           this.error.set(

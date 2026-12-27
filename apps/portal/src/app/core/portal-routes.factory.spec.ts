@@ -64,4 +64,52 @@ describe('buildPortalRoutes', () => {
     expect(fiscalRoute?.canActivateChild).toHaveLength(1);
     expect(typeof fiscalRoute?.loadChildren).toBe('function');
   });
+
+  it('builds dynamic JSON screen routes for standalone and nested child modules', () => {
+    const routes = buildPortalRoutes(createBaseConfig(), [
+      {
+        id: 'cadastros',
+        label: 'Cadastros',
+        route: '/cadastros',
+        requiredPermission: 'cadastros:read',
+        children: [
+          {
+            id: 'cadastros-fornecedores',
+            label: 'Fornecedores',
+            route: '/cadastros/fornecedores',
+            dynamicScreen: { schemaId: 'fornecedores' },
+          },
+          {
+            id: 'cadastros-solicitacoes',
+            label: 'Solicitações',
+            route: '/cadastros/solicitacoes',
+            requiredPermission: 'solicitacoes:write',
+            dynamicScreen: { schemaId: 'solicitacoes' },
+          },
+        ],
+      },
+      {
+        id: 'single-screen',
+        label: 'Tela única',
+        route: '/tela-unica',
+        dynamicScreen: { schemaId: 'tela-unica' },
+      },
+    ]);
+
+    const cadastrosRoute = routes.find((route) => route.path === 'cadastros');
+    expect(cadastrosRoute?.canActivate).toHaveLength(2);
+    expect(cadastrosRoute?.children?.map((c) => c.path)).toEqual([
+      '',
+      'fornecedores',
+      'solicitacoes',
+    ]);
+    expect(cadastrosRoute?.children?.[1]?.data?.['dynamicScreen']).toEqual({
+      schemaId: 'fornecedores',
+    });
+
+    const singleRoute = routes.find((route) => route.path === 'tela-unica');
+    expect(singleRoute?.data?.['dynamicScreen']).toEqual({
+      schemaId: 'tela-unica',
+    });
+  });
 });

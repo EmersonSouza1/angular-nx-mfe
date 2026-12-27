@@ -55,10 +55,33 @@ Antes do bootstrap Angular, o portal carrega e valida `/portal-config.json` e o 
 Além das URLs de APIs e dados públicos de autenticação, o manifesto permite configurar em runtime:
 
 - `authMode`: `'local' | 'http' | 'bff'`
-- `dataSourceMode`: `'demo' | 'http'` (alterna `DemoFiscalObligationsDataSource` e `HttpFiscalObligationsDataSource`)
-- `modules`: lista dinâmica de módulos, permissões (pai e `children` validados via `canActivateChild`), remotes federados (`remoteName`, `exposedModule`, `exportName`) e submenus (`children`).
+- `dataSourceMode`: `'demo' | 'http'` (alterna `DemoFiscalObligationsDataSource` / `DemoPortalCatalogProvider` e `HttpFiscalObligationsDataSource` / `HttpPortalCatalogProvider`)
+- `catalogUrl`: endpoint (ou JSON em modo `demo`, padrão `/portal-catalog.json`) carregado **após o login** pelo `PortalModuleRegistryService` para registrar novos módulos, remotes (`remoteEntry`) e telas dinâmicas via `router.resetConfig(...)` sem recarregar a aplicação.
+- `modules`: lista dinâmica de módulos, permissões (pai e `children` validados via `canActivateChild`), remotes federados (`remoteName`, `exposedModule`, `exportName`, `remoteEntry` opcional), telas Server-Driven UI (`dynamicScreen`) e submenus (`children`).
 
 Nunca coloque `client_secret`, token ou senha em `portal-config.json`: todo o conteúdo é público no navegador.
+
+## Telas dinâmicas (3 estratégias integradas)
+
+1. **Server-Driven UI (JSON → Tela em runtime — no Portal e nos MFEs):**
+   `DynamicScreenRendererComponent`, `DynamicScreenPageComponent`, `DynamicScreenStoreService` e o helper `createDynamicScreenRoute` estão compartilhados em `@nxseed2/ui`, permitindo renderizar telas `crud`, `table` e `form` diretamente a partir de metadados `DynamicScreenSchema` (KPIs, filtros, tabela formatada e formulário reativo acessível) tanto no `portal` quanto dentro de qualquer MFE (com schema local ou via `schemaUrl` da API do domínio). Em modo local, `/portal-catalog.json` já traz os exemplos **Fornecedores homologados** (`/cadastros/fornecedores`) e **Abertura de solicitação interna** (`/cadastros/solicitacoes`).
+2. **Catálogo dinâmico pós-login (Backend → Menu e Rotas):**
+   Após autenticar (ou restaurar sessão), `PortalModuleRegistryService` consulta `PORTAL_CATALOG_PROVIDER`, mescla os módulos retornados com os módulos base, registra os schemas no `DynamicScreenStoreService`, atualiza o menu lateral via `signal` e reconfigura o Angular Router com `router.resetConfig(...)` (incluindo suporte a remotes federados descobertos dinamicamente via `remoteEntry`). No logout, o catálogo e as rotas voltam ao estado base.
+3. **Scaffolding automatizado (Nx Generators em `tools/portal-generators`):**
+   - Nova tela Angular (ou dinâmica com `--dynamic`) em um MFE existente:
+     ```bash
+     npm run gen:screen -- --name=relatorios --project=mfe-fiscal --label="Relatórios" --route=relatorios
+     npm run gen:screen -- --name=centros-custo --project=mfe-fiscal --label="Centros de custo" --dynamic --layout=crud
+     ```
+   - Novo microfrontend federado completo (tradicional ou `--dynamic`, já registrado no manifesto, `portal-config.json`, ESLint e `package.json`):
+     ```bash
+     npm run gen:mfe -- --name=financeiro --label="Financeiro" --port=4202
+     npm run gen:mfe -- --name=rh --label="Recursos Humanos" --port=4203 --dynamic --layout=crud
+     ```
+   - Nova tela Server-Driven UI (JSON) no catálogo:
+     ```bash
+     npm run gen:dynamic-screen -- --id=clientes --moduleId=cadastros --label="Clientes" --layout=crud
+     ```
 
 ## Federação e rotas ocultas
 

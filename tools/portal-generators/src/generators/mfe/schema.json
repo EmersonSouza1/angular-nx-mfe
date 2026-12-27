@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "$id": "PortalMfeGenerator",
+  "title": "Gerar novo Microfrontend federado",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome do domínio do MFE em kebab-case (ex.: financeiro gera mfe-financeiro).",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Qual o nome do domínio do novo MFE (ex.: financeiro)?"
+    },
+    "label": {
+      "type": "string",
+      "description": "Nome amigável exibido no portal."
+    },
+    "port": {
+      "type": "number",
+      "description": "Porta local do dev-server (padrão: 4202).",
+      "default": 4202
+    },
+    "permission": {
+      "type": "string",
+      "description": "Permissão necessária no portal (padrão: <name>:read)."
+    },
+    "dynamic": {
+      "type": "boolean",
+      "default": false,
+      "description": "Quando true, gera o MFE já estruturado com tela inicial Server-Driven UI (JSON) via createDynamicScreenRoute."
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["crud", "table", "form"],
+      "default": "crud",
+      "description": "Layout inicial quando dynamic=true."
+    },
+    "schemaUrl": {
+      "type": "string",
+      "description": "URL opcional da API que fornece o schema JSON da tela inicial quando dynamic=true."
+    }
+  },
+  "required": ["name"]
+}
