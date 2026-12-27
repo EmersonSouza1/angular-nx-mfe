@@ -1,0 +1,8 @@
+{
+  "name": "portal-generators",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tools/portal-generators/src",
+  "tags": ["type:tooling", "scope:shared"],
+  "targets": {}
+}

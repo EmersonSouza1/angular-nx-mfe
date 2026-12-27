@@ -56,4 +56,30 @@ describe('loadRemoteRoutes', () => {
     });
     consoleSpy.mockRestore();
   });
+
+  it('passes remoteEntry options to loader when loading a post-login dynamic remote', async () => {
+    const routes: Route[] = [{ path: '' }];
+    const loader = vi
+      .fn()
+      .mockResolvedValueOnce({ MFE_FINANCEIRO_ROUTES: routes });
+
+    const loaded = await loadRemoteRoutes(
+      'mfe-financeiro',
+      './routes',
+      'MFE_FINANCEIRO_ROUTES',
+      'Financeiro',
+      {
+        maxRetries: 0,
+        remoteEntry: 'http://localhost:4202/remoteEntry.json',
+        loader: loader as never,
+      },
+    );
+
+    expect(loader).toHaveBeenCalledWith({
+      remoteName: 'mfe-financeiro',
+      remoteEntry: 'http://localhost:4202/remoteEntry.json',
+      exposedModule: './routes',
+    });
+    expect(loaded).toBe(routes);
+  });
 });

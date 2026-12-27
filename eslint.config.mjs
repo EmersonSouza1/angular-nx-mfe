@@ -37,6 +37,10 @@ export default [
               ],
             },
             {
+              sourceTag: 'type:tooling',
+              onlyDependOnLibsWithTags: ['type:tooling'],
+            },
+            {
               sourceTag: 'scope:portal',
               onlyDependOnLibsWithTags: ['scope:shared', 'scope:portal'],
             },

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "$id": "PortalScreenGenerator",
+  "title": "Gerar nova tela em um MFE",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome da tela em kebab-case (ex.: relatorios-mensais).",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Qual o nome da nova tela (kebab-case)?"
+    },
+    "project": {
+      "type": "string",
+      "description": "Nome do projeto MFE destino (ex.: mfe-fiscal).",
+      "default": "mfe-fiscal",
+      "x-prompt": "Em qual MFE deseja criar a tela?"
+    },
+    "label": {
+      "type": "string",
+      "description": "Rótulo exibido no menu e no cabeçalho da tela."
+    },
+    "route": {
+      "type": "string",
+      "description": "Segmento de rota dentro do MFE (padrão: nome em kebab-case)."
+    },
+    "permission": {
+      "type": "string",
+      "description": "Permissão opcional para acessar a tela no portal."
+    },
+    "dynamic": {
+      "type": "boolean",
+      "default": false,
+      "description": "Quando true, cria a tela usando Server-Driven UI (createDynamicScreenRoute) em vez de componente manual."
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["crud", "table", "form"],
+      "default": "crud",
+      "description": "Layout inicial quando dynamic=true."
+    },
+    "schemaUrl": {
+      "type": "string",
+      "description": "URL opcional de API/JSON para carregar o schema em runtime quando dynamic=true."
+    }
+  },
+  "required": ["name", "project"]
+}

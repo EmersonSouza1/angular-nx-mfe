@@ -19,6 +19,7 @@
   },
   "authMode": "local",
   "dataSourceMode": "demo",
+  "catalogUrl": "/portal-catalog.json",
   "modules": [
     {
       "id": "fiscal",

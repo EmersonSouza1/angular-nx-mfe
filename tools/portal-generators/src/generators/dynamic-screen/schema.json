@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "$id": "PortalDynamicScreenGenerator",
+  "title": "Registrar tela Server-Driven UI (JSON)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Identificador único do schema em kebab-case (ex.: clientes).",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Qual o identificador da tela dinâmica (kebab-case)?"
+    },
+    "label": {
+      "type": "string",
+      "description": "Título exibido no menu e cabeçalho."
+    },
+    "moduleId": {
+      "type": "string",
+      "description": "ID do módulo pai no portal-catalog.json.",
+      "default": "cadastros"
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["crud", "table", "form"],
+      "default": "crud",
+      "description": "Layout da tela dinâmica (crud, table ou form)."
+    },
+    "permission": {
+      "type": "string",
+      "description": "Permissão opcional para exibir e acessar a tela."
+    }
+  },
+  "required": ["id"]
+}

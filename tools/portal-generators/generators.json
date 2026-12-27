@@ -1,0 +1,21 @@
+{
+  "name": "portal-generators",
+  "version": "1.0.0",
+  "generators": {
+    "screen": {
+      "factory": "./src/generators/screen/generator.js",
+      "schema": "./src/generators/screen/schema.json",
+      "description": "Gera uma nova tela standalone Angular em um MFE existente, registra a rota e atualiza o portal-config.json."
+    },
+    "mfe": {
+      "factory": "./src/generators/mfe/generator.js",
+      "schema": "./src/generators/mfe/schema.json",
+      "description": "Gera um novo microfrontend Angular Zoneless com Native Federation e registra automaticamente no portal."
+    },
+    "dynamic-screen": {
+      "factory": "./src/generators/dynamic-screen/generator.js",
+      "schema": "./src/generators/dynamic-screen/schema.json",
+      "description": "Registra uma nova tela Server-Driven UI (JSON) no catálogo dinâmico sem criar código Angular."
+    }
+  }
+}

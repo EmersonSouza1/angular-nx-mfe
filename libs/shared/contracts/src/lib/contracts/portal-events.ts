@@ -11,7 +11,8 @@ export type PortalEvent =
       message: string;
       correlationId?: string;
     }
-  | { type: 'navigation:title'; title: string };
+  | { type: 'navigation:title'; title: string }
+  | { type: 'portal:catalog-updated'; moduleCount: number };
 
 export interface PortalEventBus {
   readonly events$: Observable<PortalEvent>;
